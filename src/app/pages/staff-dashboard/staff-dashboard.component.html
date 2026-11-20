@@ -1,0 +1,245 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> GRAND ROYAL HOTEL STAFF PORTAL <span>✦</span></p>
+</div>
+
+
+ <!-- Header  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a class="active" routerLink="/staff-dashboard">Dashboard</a></li>
+<li><a routerLink="/">Hotel Home</a></li>
+</ul>
+<a class="nav-cta logout-link" routerLink="/login">LOG OUT</a>
+</nav>
+</header>
+
+
+<main>
+<!-- Dashboard Hero -->
+<section class="staff-hero">
+<div class="container">
+<p>EMPLOYEE WORKSPACE</p>
+<h1>Staff Dashboard</h1>
+<span>Manage your assigned tasks and assist our hotel guests.</span>
+</div>
+</section>
+<!-- Dashboard Layout -->
+<section class="staff-dashboard-section">
+<div class="container">
+<div class="staff-welcome">
+<div>
+<p>WELCOME BACK</p>
+<h2>Good Morning, Ahmed</h2>
+<span>Here is your work overview for today.</span>
+</div>
+<div class="staff-role">
+<span>EMPLOYEE ROLE</span>
+<strong>Hotel Staff</strong>
+</div>
+</div>
+<!-- Statistics -->
+<div class="staff-stats-grid">
+<div class="staff-stat-card">
+<span>Assigned Tasks</span>
+<h3>08</h3>
+<small>Total tasks assigned to you</small>
+</div>
+<div class="staff-stat-card">
+<span>Pending Tasks</span>
+<h3>03</h3>
+<small>Waiting to be started</small>
+</div>
+<div class="staff-stat-card">
+<span>In Progress</span>
+<h3>02</h3>
+<small>Currently being handled</small>
+</div>
+<div class="staff-stat-card">
+<span>Completed</span>
+<h3>03</h3>
+<small>Successfully finished</small>
+</div>
+</div>
+<!-- Dashboard Navigation -->
+<div class="staff-quick-links">
+<a href="#tasks">My Tasks</a>
+<a href="#requests">Service Requests</a>
+<a href="#maintenance">Maintenance Issues</a>
+</div>
+<!-- My Tasks -->
+<div class="staff-content-card" id="tasks">
+<div class="staff-section-heading">
+<div>
+<p>YOUR DAILY WORK</p>
+<h2>My Assigned Tasks</h2>
+</div>
+<span class="staff-section-count">08 TASKS</span>
+</div>
+<div class="staff-table-scroll">
+<table class="staff-table">
+<thead>
+<tr>
+<th>Task ID</th>
+<th>Task</th>
+<th>Room</th>
+<th>Priority</th>
+<th>Due Time</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#TK-001</td>
+<td>Room Cleaning</td>
+<td>205</td>
+<td><span class="staff-priority high">High</span></td>
+<td>10:00 AM</td>
+<td><span class="staff-status pending">Pending</span></td>
+<td><button class="task-complete-btn" disabled type="button">API task</button></td>
+</tr>
+<tr>
+<td>#TK-002</td>
+<td>Replace Towels</td>
+<td>208</td>
+<td><span class="staff-priority normal">Normal</span></td>
+<td>11:30 AM</td>
+<td><span class="staff-status progress">In Progress</span></td>
+<td><button class="task-complete-btn" disabled type="button">API task</button></td>
+</tr>
+<tr>
+<td>#TK-003</td>
+<td>Prepare Room</td>
+<td>310</td>
+<td><span class="staff-priority high">High</span></td>
+<td>01:00 PM</td>
+<td><span class="staff-status completed">Completed</span></td>
+<td><button class="task-complete-btn" disabled type="button">API task</button></td>
+</tr>
+<tr>
+<td>#TK-004</td>
+<td>Room Inspection</td>
+<td>115</td>
+<td><span class="staff-priority normal">Normal</span></td>
+<td>02:00 PM</td>
+<td><span class="staff-status pending">Pending</span></td>
+<td><button class="task-complete-btn" disabled type="button">API task</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Service Requests -->
+<div class="staff-content-card" id="requests">
+<div class="staff-section-heading">
+<div>
+<p>GUEST ASSISTANCE</p>
+<h2>Service Requests</h2>
+</div>
+<span class="staff-section-count">03 REQUESTS</span>
+</div>
+<div class="staff-table-scroll">
+<table class="staff-table">
+<thead>
+<tr>
+<th>Request ID</th>
+<th>Guest</th>
+<th>Room</th>
+<th>Service</th>
+<th>Request Date</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#SR-001</td>
+<td>John Smith</td>
+<td>205</td>
+<td>Housekeeping</td>
+<td>Nov 12, 2026</td>
+<td><span class="staff-status pending">Pending</span></td>
+<td><button class="service-action-btn staff-service-action-btn" disabled type="button">API request</button></td></tr>
+<tr>
+<td>#SR-002</td>
+<td>Sarah Wilson</td>
+<td>310</td>
+<td>Room Service</td>
+<td>Nov 12, 2026</td>
+<td><span class="staff-status progress">In Progress</span></td>
+<td><button class="service-action-btn staff-service-action-btn" disabled type="button">API request</button></td></tr>
+<tr>
+<td>#SR-003</td>
+<td>Michael Brown</td>
+<td>115</td>
+<td>Laundry</td>
+<td>Nov 11, 2026</td>
+<td><span class="staff-status completed">Completed</span></td>
+<td><button class="service-action-btn staff-service-action-btn" disabled type="button">API request</button></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Maintenance Issues -->
+<div class="staff-content-card" id="maintenance">
+<div class="staff-section-heading">
+<div>
+<p>FACILITY MANAGEMENT</p>
+<h2>Maintenance Issues</h2>
+</div>
+<span class="staff-section-count">02 ISSUES</span>
+</div>
+<div class="staff-maintenance-grid">
+<div class="staff-maintenance-item">
+<div>
+<span class="maintenance-id">#MI-001</span>
+<span class="staff-priority high">High Priority</span>
+</div>
+<h3>Air Conditioning Problem</h3>
+<p>Room 205 - The air conditioning system is not working properly.</p>
+<span class="staff-status progress">In Progress</span>
+</div>
+<div class="staff-maintenance-item">
+<div>
+<span class="maintenance-id">#MI-002</span>
+<span class="staff-priority normal">Normal Priority</span>
+</div>
+<h3>Bathroom Lighting</h3>
+<p>Room 310 - One of the bathroom lights needs replacement.</p>
+<span class="staff-status pending">Pending</span>
+</div>
+</div>
+<form action="#" class="maintenance-report-form" method="post">
+<div class="staff-section-heading"><div><p>REPORT A FACILITY ISSUE</p><h3>New Maintenance Report</h3></div></div>
+<div class="staff-form-grid">
+<div class="staff-form-group"><label for="maintenance-room-id">Room ID</label><input id="maintenance-room-id" min="1" name="roomId" required type="number" placeholder="Enter room ID"/></div>
+<div class="staff-form-group"><label for="maintenance-priority">Priority</label><select id="maintenance-priority" name="priority" required><option value="">Select priority</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+<div class="staff-form-group"><label for="maintenance-staff-id">Assign Staff ID (optional)</label><input id="maintenance-staff-id" min="1" name="staffId" type="number" placeholder="Optional staff ID"/></div>
+</div>
+<div class="staff-form-group"><label for="maintenance-description">Issue Description</label><textarea id="maintenance-description" name="description" required rows="3" placeholder="Describe the issue found in the room..."></textarea></div>
+<button class="service-submit-btn" type="submit">REPORT MAINTENANCE ISSUE</button>
+</form>
+</div>
+<!-- Dashboard Footer Link -->
+<div class="staff-back-link">
+<a routerLink="/">← BACK TO HOME</a>
+</div>
+</div>
+</section>
+<!-- Footer -->
+</main>
+
+
+<footer class="site-footer">
+<div class="container">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</div>
+</footer>

@@ -1,0 +1,387 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> GRAND ROYAL HOTEL ADMINISTRATION <span>✦</span></p>
+</div>
+
+
+ <!-- Header  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a class="active" routerLink="/admin-dashboard">Dashboard</a></li>
+<li><a routerLink="/room-management">Rooms</a></li>
+<li><a routerLink="/booking-management">Bookings</a></li>
+<li><a routerLink="/staff-management">Staff</a></li>
+<li><a routerLink="/service-requests-management">Services</a></li>
+</ul>
+<a class="nav-cta logout-link" routerLink="/login">LOG OUT</a>
+</nav>
+</header>
+
+
+<main>
+<!-- Hero -->
+<section class="admin-hero">
+<div class="container">
+<p>HOTEL MANAGEMENT SYSTEM</p>
+<h1>Admin Dashboard</h1>
+<span>Manage your hotel operations from one place.</span>
+</div>
+</section>
+<!-- Dashboard -->
+<section class="admin-dashboard-section">
+<div class="container">
+<!-- Welcome -->
+<div class="admin-welcome">
+<div>
+<p>ADMINISTRATION PANEL</p>
+<h2>Welcome Back, Administrator</h2>
+<span>Here is your hotel performance overview.</span>
+</div>
+<div class="admin-date">
+<span>HOTEL STATUS</span>
+<strong>Operational</strong>
+</div>
+</div>
+<!-- Statistics -->
+<div class="admin-stats-grid">
+<div class="admin-stat-card">
+<span>Total Rooms</span>
+<h3>—</h3>
+<small>Live count from hotel API</small>
+</div>
+<div class="admin-stat-card">
+<span>Active Bookings</span>
+<h3>—</h3>
+<small>Pending, confirmed, and checked-in bookings</small>
+</div>
+<div class="admin-stat-card">
+<span>Available Rooms</span>
+<h3>—</h3>
+<small>Rooms marked available by hotel API</small>
+</div>
+<div class="admin-stat-card">
+<span>Total Staff</span>
+<h3>—</h3>
+<small>Active staff returned by hotel API</small>
+</div>
+<div class="admin-stat-card">
+<span>Service Requests</span>
+<h3>—</h3>
+<small>Requests not completed or cancelled</small>
+</div>
+<div class="admin-stat-card">
+<span>Monthly Revenue</span>
+<h3>—</h3>
+<small>Current month revenue report</small>
+</div>
+</div>
+<!-- Quick Navigation -->
+<div class="admin-quick-links">
+<a routerLink="/room-management">Room Management</a>
+<a routerLink="/booking-management">Bookings</a>
+<a routerLink="/staff-management">Staff Management</a>
+<a routerLink="/receptionist-dashboard">Receptionist Dashboard</a>
+<a routerLink="/staff-dashboard">Staff Dashboard</a>
+<a routerLink="/service-requests-management">Service Requests</a>
+<a routerLink="/policy-management">Hotel Policies</a>
+<a href="#reports">Reports</a>
+</div>
+<!-- Room Management -->
+<div class="admin-content-card" id="rooms">
+<div class="admin-section-heading">
+<div>
+<p>HOTEL OPERATIONS</p>
+<h2>Room Management</h2>
+</div>
+<span class="admin-count">120 ROOMS</span>
+</div>
+<div class="admin-table-scroll">
+<table class="admin-table admin-room-overview-table">
+<thead>
+<tr>
+<th>Room Number</th>
+<th>Room Type</th>
+<th>Floor</th>
+<th>Price / Night</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#205</td>
+<td>Deluxe Room</td>
+<td>2</td>
+<td>$150</td>
+<td><span class="admin-status occupied">Occupied</span></td>
+</tr>
+<tr>
+<td>#208</td>
+<td>Executive Suite</td>
+<td>2</td>
+<td>$250</td>
+<td><span class="admin-status available">Available</span></td>
+</tr>
+<tr>
+<td>#310</td>
+<td>Presidential Suite</td>
+<td>3</td>
+<td>$500</td>
+<td><span class="admin-status maintenance">Maintenance</span></td>
+</tr>
+<tr>
+<td>#115</td>
+<td>Deluxe Room</td>
+<td>1</td>
+<td>$150</td>
+<td><span class="admin-status available">Available</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Booking Management -->
+<div class="admin-content-card" id="bookings">
+<div class="admin-section-heading">
+<div>
+<p>RESERVATION CONTROL</p>
+<h2>Recent Bookings</h2>
+</div>
+<span class="admin-count">48 BOOKINGS</span>
+</div>
+<div class="admin-table-scroll">
+<table class="admin-table admin-booking-overview-table">
+<thead>
+<tr>
+<th>Booking ID</th>
+<th>Guest Name</th>
+<th>Room</th>
+<th>Check In</th>
+<th>Check Out</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#BK-001</td>
+<td>John Smith</td>
+<td>205</td>
+<td>Dec 15, 2026</td>
+<td>Dec 18, 2026</td>
+<td><span class="admin-status confirmed">Confirmed</span></td>
+</tr>
+<tr>
+<td>#BK-002</td>
+<td>Sarah Wilson</td>
+<td>208</td>
+<td>Dec 16, 2026</td>
+<td>Dec 20, 2026</td>
+<td><span class="admin-status pending">Pending</span></td>
+</tr>
+<tr>
+<td>#BK-003</td>
+<td>Michael Brown</td>
+<td>310</td>
+<td>Dec 18, 2026</td>
+<td>Dec 22, 2026</td>
+<td><span class="admin-status cancelled">Cancelled</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Staff Management -->
+<div class="admin-content-card" id="staff">
+<div class="admin-section-heading">
+<div>
+<p>HUMAN RESOURCES</p>
+<h2>Staff Management</h2>
+<a class="admin-action-btn" routerLink="/staff-management">
+                            MANAGE STAFF
+                        </a>
+</div>
+<span class="admin-count">32 EMPLOYEES</span>
+</div>
+<div class="admin-table-scroll">
+<table class="admin-table admin-staff-overview-table">
+<thead>
+<tr>
+<th>Staff ID</th>
+<th>Employee Name</th>
+<th>Department</th>
+<th>Position</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#ST-001</td>
+<td>Ahmed Hassan</td>
+<td>Housekeeping</td>
+<td>Room Attendant</td>
+<td>08</td>
+<td><span class="admin-status available">Active</span></td>
+</tr>
+<tr>
+<td>#ST-002</td>
+<td>Omar Ali</td>
+<td>Maintenance</td>
+<td>Technician</td>
+<td>05</td>
+<td><span class="admin-status available">Active</span></td>
+</tr>
+<tr>
+<td>#ST-003</td>
+<td>Mohamed Adel</td>
+<td>Reception</td>
+<td>Receptionist</td>
+<td>03</td>
+<td><span class="admin-status pending">On Leave</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Service Requests -->
+<div class="admin-content-card" id="services">
+<div class="admin-section-heading">
+<div>
+<p>GUEST SERVICES</p>
+<h2>Recent Service Requests</h2>
+</div>
+<span class="admin-count">12 REQUESTS</span>
+</div>
+<div class="admin-table-scroll">
+<table class="admin-table admin-service-overview-table">
+<thead>
+<tr>
+<th>Request ID</th>
+<th>Guest</th>
+<th>Room</th>
+<th>Service Type</th>
+<th>Assigned Staff</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#SR-001</td>
+<td>John Smith</td>
+<td>205</td>
+<td>Housekeeping</td>
+<td>Ahmed Hassan</td>
+<td><span class="admin-status pending">Pending</span></td>
+</tr>
+<tr>
+<td>#SR-002</td>
+<td>Sarah Wilson</td>
+<td>310</td>
+<td>Room Service</td>
+<td>Omar Ali</td>
+<td><span class="admin-status confirmed">In Progress</span></td>
+</tr>
+<tr>
+<td>#SR-003</td>
+<td>Michael Brown</td>
+<td>115</td>
+<td>Maintenance</td>
+<td>Unassigned</td>
+<td><span class="admin-status cancelled">Unassigned</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Housekeeping Task Assignment -->
+<div class="admin-content-card" id="housekeeping">
+  <div class="admin-section-heading">
+    <div>
+      <p>ROOM OPERATIONS</p>
+      <h2>Assign Cleaning Task</h2>
+    </div>
+  </div>
+  <form action="#" class="cleaning-task-form admin-report-filters" method="post">
+    <div>
+      <label for="cleaning-room-id">Room</label>
+      <select id="cleaning-room-id" name="roomId" required>
+        <option value="">Loading rooms…</option>
+      </select>
+    </div>
+    <div>
+      <label for="cleaning-staff-id">Housekeeping Staff</label>
+      <select id="cleaning-staff-id" name="staffId" required>
+        <option value="">Loading staff…</option>
+      </select>
+    </div>
+    <div>
+      <label for="cleaning-scheduled-at">Scheduled At</label>
+      <input id="cleaning-scheduled-at" name="scheduledAt" type="datetime-local" required />
+    </div>
+    <button type="submit">ASSIGN CLEANING TASK</button>
+  </form>
+  <p class="admin-form-note">The assigned employee will see the task in their Staff Dashboard. A room must not become available until cleaning and inspection are confirmed.</p>
+</div>
+
+<!-- Reports -->
+<div class="admin-content-card" id="reports">
+<div class="admin-section-heading">
+<div>
+<p>BUSINESS PERFORMANCE</p>
+<h2>Hotel Reports</h2>
+</div>
+</div>
+<form action="#" class="admin-report-form" method="get">
+<div class="admin-report-filters">
+<div><label for="report-from">From</label><input id="report-from" name="from" required type="date"/></div>
+<div><label for="report-to">To</label><input id="report-to" name="to" required type="date"/></div>
+<div><label for="report-type">Report Type</label><select id="report-type" name="reportType" required><option value="occupancy">Occupancy</option><option value="revenue">Revenue</option><option value="bookings">Bookings</option><option value="operations">Operations</option></select></div>
+<button type="submit">GENERATE REPORT</button>
+</div>
+</form>
+<div id="admin-report-results" aria-live="polite" class="admin-report-results"></div>
+<div class="admin-reports-grid">
+<div class="admin-report-item">
+<span>Occupancy Rate</span>
+<h3>—</h3>
+<div class="admin-progress">
+<div style="width: 0%;"></div>
+</div>
+</div>
+<div class="admin-report-item">
+<span>Room Availability</span>
+<h3>—</h3>
+<div class="admin-progress">
+<div style="width: 0%;"></div>
+</div>
+</div>
+<div class="admin-report-item">
+<span>Task Completion</span>
+<h3>—</h3>
+<div class="admin-progress">
+<div style="width: 0%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Back -->
+<div class="admin-back-link">
+<a routerLink="/">← BACK TO HOME</a>
+</div>
+</div>
+</section>
+<!-- Footer -->
+</main>
+
+
+<footer class="site-footer">
+<div class="container">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</div>
+</footer>

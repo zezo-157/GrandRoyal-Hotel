@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Angular build output and caches
+dist/
+.angular/
+out-tsc/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+test-results/
+playwright-report/
+auth-guards-output.txt

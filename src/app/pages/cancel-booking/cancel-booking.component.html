@@ -1,0 +1,159 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+ <!-- Header  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/guest-dashboard">ACCOUNT</a>
+<a class="nav-register logout-link" routerLink="/login">LOG OUT</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+<main>
+<!-- Hero -->
+<section class="cancel-hero">
+<div class="container">
+<p>MANAGE YOUR RESERVATION</p>
+<h1>Cancel Your Booking</h1>
+<span>We're sorry to see you go. Please review the details below.</span>
+</div>
+</section>
+<!-- Cancellation Section -->
+<section class="cancel-booking-section">
+<div class="container">
+<!-- Warning -->
+<div class="cancel-warning">
+<span class="cancel-warning-icon">!</span>
+<div>
+<h3>Before You Cancel</h3>
+<p>
+                        Please review your reservation and cancellation policy.
+                        Cancellation may be subject to fees depending on the
+                        hotel's terms and conditions.
+                    </p>
+</div>
+</div>
+<div class="cancel-booking-layout">
+<!-- Cancellation Form -->
+<div class="cancel-form-card">
+<div class="cancel-card-heading">
+<h2>Cancellation Request</h2>
+<p>Please provide a reason for cancelling your reservation.</p>
+</div>
+<form action="#" class="cancel-booking-form" method="post">
+<div class="cancel-form-group">
+<label for="booking-reference">Booking Reference</label>
+<input id="booking-reference" name="booking-reference" readonly="" type="text"/>
+</div>
+<div class="cancel-form-group">
+<label for="cancel-reason">Reason for Cancellation</label>
+<select id="cancel-reason" name="cancel-reason" required="">
+<option disabled="" selected="" value="">
+                                    Select a reason
+                                </option>
+<option value="change-of-plans">Change of Plans</option>
+<option value="travel-restrictions">Travel Restrictions</option>
+<option value="found-better-option">Found Another Hotel</option>
+<option value="personal-reasons">Personal Reasons</option>
+<option value="other">Other</option>
+</select>
+</div>
+<div class="cancel-form-group">
+<label for="additional-details">Additional Details</label>
+<textarea id="additional-details" name="additional-details" placeholder="Tell us more about your cancellation (optional)..." rows="5"></textarea>
+</div>
+<div class="cancel-confirmation">
+<input id="confirm-cancellation" name="confirm-cancellation" required="" type="checkbox"/>
+<label for="confirm-cancellation">
+                                I understand that cancelling this reservation
+                                may involve cancellation fees according to the
+                                hotel's cancellation policy.
+                            </label>
+</div>
+<div class="cancel-form-actions">
+<button class="confirm-cancel-btn" type="submit">
+                                CONFIRM CANCELLATION
+                            </button>
+<a class="keep-booking-btn" routerLink="/booking-details">
+                                KEEP MY BOOKING
+                            </a>
+</div>
+</form>
+</div>
+<!-- Booking Summary -->
+<aside class="cancel-summary-card">
+<h3>Reservation Summary</h3>
+<div class="cancel-summary-room">
+<img alt="Deluxe Room" src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&amp;fit=crop&amp;w=600&amp;q=80"/>
+<div>
+<h4>Deluxe Room</h4>
+<span>Grand Royal Hotel</span>
+</div>
+</div>
+<div class="cancel-summary-item">
+<span>Booking Reference</span>
+<strong>#GRH-2026-001</strong>
+</div>
+<div class="cancel-summary-item">
+<span>Check-in</span>
+<strong>December 15, 2026</strong>
+</div>
+<div class="cancel-summary-item">
+<span>Check-out</span>
+<strong>December 18, 2026</strong>
+</div>
+<div class="cancel-summary-item">
+<span>Payment Status</span>
+<strong class="cancel-paid-status">Paid</strong>
+</div>
+<div class="cancel-summary-total">
+<span>Total Paid</span>
+<h2>$400</h2>
+</div>
+<div class="refund-information">
+<h4>Refund Information</h4>
+<p>
+                            Your refund eligibility and amount will be
+                            calculated according to the hotel's cancellation
+                            policy and the time of cancellation.
+                        </p>
+<span>
+                            No refund is guaranteed until your cancellation
+                            request has been reviewed.
+                        </span>
+</div>
+</aside>
+</div>
+<a class="cancel-dashboard-link" routerLink="/guest-dashboard">
+                ← Back to Dashboard
+            </a>
+</div>
+</section>
+<!-- Footer -->
+</main>
+
+
+<footer class="site-footer">
+<div class="container">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</div>
+</footer>

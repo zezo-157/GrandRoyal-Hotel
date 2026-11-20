@@ -1,0 +1,187 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+ <!-- Navigation  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/guest-dashboard">ACCOUNT</a>
+<a class="nav-register logout-link" routerLink="/login">LOG OUT</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+ <!-- Dashboard Hero  -->
+
+
+<section class="dashboard-hero">
+<div class="container">
+<span class="dashboard-eyebrow">GUEST ACCOUNT</span>
+<h1>My Dashboard</h1>
+<p>Manage your reservations and enjoy your stay with us.</p>
+</div>
+</section>
+
+
+ <!-- Dashboard Content  -->
+
+
+<main class="dashboard-section">
+<div class="container dashboard-layout">
+<!-- Sidebar -->
+<aside class="dashboard-sidebar">
+<div class="dashboard-profile">
+<div class="profile-avatar">
+                        G
+                    </div>
+<h3>Loading profile…</h3>
+<p>Loading account details…</p>
+<span class="profile-status">GUEST MEMBER</span>
+</div>
+<nav class="dashboard-menu">
+<a class="dashboard-menu-link active" href="#overview">
+<span>▦</span>
+                        Overview
+                    </a>
+<a class="dashboard-menu-link" routerLink="/booking-history">
+<span>▣</span>
+                            My Reservations
+                        </a>
+<a class="dashboard-menu-link" routerLink="/hotel-services">
+<span>✦</span>
+                                Hotel Services
+                            </a>
+<a class="dashboard-menu-link" routerLink="/my-service-requests">
+<span>▤</span>
+                                My Service Requests
+                            </a>
+<a class="dashboard-menu-link" href="#profile">
+<span>♙</span>
+                        Personal Information
+                    </a>
+<a class="dashboard-menu-link" href="#feedback">
+<span>☆</span>
+                        My Feedback
+                    </a>
+<a class="dashboard-menu-link logout-link" routerLink="/login">
+<span>↪</span>
+                        Logout
+                    </a>
+</nav>
+</aside>
+<!-- Main Dashboard -->
+<div class="dashboard-main">
+<!-- Overview -->
+<section class="dashboard-welcome" id="overview">
+<div>
+<span class="dashboard-eyebrow">WELCOME BACK</span>
+<h2>Hello!</h2>
+<p>Here is an overview of your hotel account.</p>
+</div>
+<a class="dashboard-book-btn" routerLink="/booking">
+                        NEW BOOKING
+                    </a>
+</section>
+<!-- Statistics -->
+<div class="dashboard-stats">
+<div class="dashboard-stat-card">
+<span class="stat-icon">▣</span>
+<p>Total Reservations</p>
+<h3>—</h3>
+</div>
+<div class="dashboard-stat-card">
+<span class="stat-icon">◷</span>
+<p>Upcoming Stays</p>
+<h3>—</h3>
+</div>
+<div class="dashboard-stat-card">
+<span class="stat-icon">✓</span>
+<p>Completed Stays</p>
+<h3>—</h3>
+</div>
+</div>
+<!-- Reservations -->
+<section class="dashboard-panel" id="reservations">
+<div class="dashboard-panel-heading">
+<div>
+<span class="dashboard-eyebrow">YOUR BOOKINGS</span>
+<h2>My Reservations</h2>
+</div>
+<a routerLink="/booking">Book a Room +</a>
+</div>
+<div class="guest-reservations-list">
+<p class="history-empty-message">Loading your reservations…</p>
+</div>
+</section>
+<!-- Personal Information -->
+<section class="dashboard-panel" id="profile">
+<div class="dashboard-panel-heading">
+<div>
+<span class="dashboard-eyebrow">ACCOUNT DETAILS</span>
+<h2>Personal Information</h2>
+</div>
+</div>
+<div class="profile-information">
+<div class="profile-info-item">
+<span>Full Name</span>
+<strong>Loading…</strong>
+</div>
+<div class="profile-info-item">
+<span>Email Address</span>
+<strong>Loading…</strong>
+</div>
+<div class="profile-info-item">
+<span>Phone Number</span>
+<strong>Loading…</strong>
+</div>
+<div class="profile-info-item">
+<span>Nationality</span>
+<strong>Loading…</strong>
+</div>
+</div>
+<button class="profile-edit-btn" disabled title="Profile editing is not included in the current ERD/API contract" type="button">EDIT PROFILE</button>
+</section>
+<!-- Feedback -->
+<section class="dashboard-panel" id="feedback">
+<div class="dashboard-panel-heading">
+<div>
+<span class="dashboard-eyebrow">SHARE YOUR EXPERIENCE</span>
+<h2>My Feedback</h2>
+</div>
+</div>
+<p class="feedback-description">
+                        Your experience matters to us.
+                        Share your thoughts about your stay at Grand Royal Hotel.
+                    </p>
+<a class="dashboard-feedback-btn" routerLink="/feedback">
+                     SUBMIT FEEDBACK
+                   </a>
+</section>
+</div>
+</div>
+</main>
+
+
+ <!-- Footer  -->
+
+
+<footer class="auth-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>

@@ -1,0 +1,269 @@
+<div class="announcement">
+<p><span>✦</span> GRAND ROYAL HOTEL - FINANCIAL MANAGEMENT <span>✦</span></p>
+</div>
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/receptionist-dashboard">Dashboard</a></li>
+<li><a routerLink="/booking-management">Bookings</a></li>
+<li><a class="active" routerLink="/invoice-management">Invoices</a></li>
+</ul>
+<a class="nav-cta logout-link" routerLink="/login">LOG OUT</a>
+</nav>
+</header>
+
+
+<main class="invoice-page">
+<section class="invoice-hero">
+<div class="container">
+<span>FINANCIAL OPERATIONS</span>
+<h1>Invoice Management</h1>
+<p>Manage guest invoices, payments and financial records.</p>
+</div>
+</section>
+<section class="container invoice-content">
+<div class="invoice-stats">
+<div class="invoice-stat">
+<span>Total Invoices</span>
+<h2>—</h2>
+<p>All registered invoices</p>
+</div>
+<div class="invoice-stat">
+<span>Paid Invoices</span>
+<h2>—</h2>
+<p>Successfully paid</p>
+</div>
+<div class="invoice-stat">
+<span>Pending Payments</span>
+<h2>—</h2>
+<p>Awaiting payment</p>
+</div>
+<div class="invoice-stat">
+<span>Total Revenue</span>
+<h2>—</h2>
+<p>Recorded payments</p>
+</div>
+</div>
+<section class="invoice-list-section">
+<div class="invoice-heading">
+<div>
+<span>HOTEL FINANCIAL RECORDS</span>
+<h2>All Invoices</h2>
+</div>
+<button aria-label="Look up an existing invoice by booking reference" class="invoice-create-btn" type="button">LOOK UP INVOICE</button>
+</div>
+<div class="invoice-filters">
+<input aria-label="Search invoices" id="invoice-search" name="invoiceSearch" placeholder="Search invoice, guest or booking ID" type="search"/>
+<select aria-label="Filter by payment status" id="invoice-payment-status" name="paymentStatus">
+<option value="">All Payment Statuses</option>
+<option>Paid</option>
+<option>Pending</option>
+<option>Partially Paid</option>
+</select>
+<select aria-label="Filter by payment method" id="invoice-payment-method" name="paymentMethod">
+<option value="">All Payment Methods</option>
+<option>Cash</option>
+<option>Credit Card</option>
+<option>Bank Transfer</option>
+</select>
+</div>
+<div class="invoice-table-wrapper">
+<table class="invoice-table">
+<thead>
+<tr>
+<th>Invoice ID</th>
+<th>Booking ID</th>
+<th>Guest Name</th>
+<th>Issue Date</th>
+<th>Due Date</th>
+<th>Total Amount</th>
+<th>Payment Method</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#INV1001</td>
+<td>#GRH101</td>
+<td>Ahmed Ali</td>
+<td>12 Nov 2026</td>
+<td>12 Nov 2026</td>
+<td>$750.00</td>
+<td>Credit Card</td>
+<td><span class="invoice-status paid">Paid</span></td>
+<td>
+<a class="invoice-view-btn" href="#invoice-preview">View</a>
+</td>
+</tr>
+<tr>
+<td>#INV1002</td>
+<td>#GRH102</td>
+<td>Sarah Omar</td>
+<td>12 Nov 2026</td>
+<td>13 Nov 2026</td>
+<td>$1,200.00</td>
+<td>Cash</td>
+<td><span class="invoice-status pending">Pending</span></td>
+<td>
+<a class="invoice-view-btn" href="#invoice-preview">View</a>
+</td>
+</tr>
+<tr>
+<td>#INV1003</td>
+<td>#GRH103</td>
+<td>Omar Khaled</td>
+<td>11 Nov 2026</td>
+<td>12 Nov 2026</td>
+<td>$950.00</td>
+<td>Bank Transfer</td>
+<td><span class="invoice-status partial">Partially Paid</span></td>
+<td>
+<a class="invoice-view-btn" href="#invoice-preview">View</a>
+</td>
+</tr>
+<tr>
+<td>#INV1004</td>
+<td>#GRH090</td>
+<td>Mariam Hassan</td>
+<td>10 Nov 2026</td>
+<td>10 Nov 2026</td>
+<td>$580.00</td>
+<td>Credit Card</td>
+<td><span class="invoice-status paid">Paid</span></td>
+<td>
+<a class="invoice-view-btn" href="#invoice-preview">View</a>
+</td>
+</tr>
+<tr>
+<td>#INV1005</td>
+<td>#GRH091</td>
+<td>Youssef Adel</td>
+<td>12 Nov 2026</td>
+<td>12 Nov 2026</td>
+<td>$420.00</td>
+<td>Cash</td>
+<td><span class="invoice-status pending">Pending</span></td>
+<td>
+<a class="invoice-view-btn" href="#invoice-preview">View</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="invoice-preview-section" id="invoice-preview">
+<div class="invoice-heading">
+<div>
+<span>INVOICE DETAILS</span>
+<h2>Invoice Preview</h2>
+</div>
+<button (click)="printPage($event)" class="invoice-print-btn" type="button">
+                        PRINT INVOICE
+                    </button>
+</div>
+<div class="invoice-paper">
+<div class="invoice-paper-header">
+<div>
+<h2>GRAND ROYAL</h2>
+<p>Luxury Hotel &amp; Suites</p>
+</div>
+<div class="invoice-paper-number">
+<span>INVOICE</span>
+<h3>#INV1001</h3>
+<p>12 November 2026</p>
+</div>
+</div>
+<div class="invoice-divider"></div>
+<div class="invoice-parties">
+<div>
+<span>BILLED TO</span>
+<h3>Ahmed Ali</h3>
+<p>Booking Reference: #GRH101</p>
+<p>Room Number: 205</p>
+</div>
+<div>
+<span>HOTEL INFORMATION</span>
+<h3>Grand Royal Hotel</h3>
+<p>Hotel Management Department</p>
+<p>Customer Support: support@grandroyal.com</p>
+</div>
+</div>
+<div class="invoice-items-wrapper">
+<table class="invoice-items">
+<thead>
+<tr>
+<th>Description</th>
+<th>Quantity</th>
+<th>Unit Price</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deluxe Room Accommodation</td>
+<td>3 Nights</td>
+<td>$200.00</td>
+<td>$600.00</td>
+</tr>
+<tr>
+<td>Room Service</td>
+<td>1</td>
+<td>$50.00</td>
+<td>$50.00</td>
+</tr>
+<tr>
+<td>Additional Services</td>
+<td>1</td>
+<td>$100.00</td>
+<td>$100.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="invoice-totals">
+<div>
+<span>Subtotal</span>
+<strong>$750.00</strong>
+</div>
+<div>
+<span>Discount</span>
+<strong>-$0.00</strong>
+</div>
+<div>
+<span>Tax</span>
+<strong>$0.00</strong>
+</div>
+<div class="invoice-grand-total">
+<span>Total Amount</span>
+<strong>$750.00</strong>
+</div>
+<div>
+<span>Amount Paid</span>
+<strong>$750.00</strong>
+</div>
+<div>
+<span>Remaining Balance</span>
+<strong>$0.00</strong>
+</div>
+</div>
+<div class="invoice-payment-note">
+<strong>Payment Status: PAID</strong>
+<p>Thank you for choosing Grand Royal Hotel.</p>
+</div>
+</div>
+</section>
+<div class="invoice-back">
+<a routerLink="/receptionist-dashboard">← Back to Receptionist Dashboard</a>
+</div>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>

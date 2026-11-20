@@ -1,0 +1,983 @@
+openapi: 3.0.3
+info:
+  title: Grand Royal Hotel Management API
+  version: 1.0.0
+  description: >-
+    Proposed Node.js REST contract derived from the supplied ERD, typed UML Class Diagram,
+    and 11 UML Sequence Diagram workflows. This is an implementation contract, not a running server.
+servers:
+  - url: http://localhost:3000/api
+    description: Local development
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Rooms
+  - name: Bookings
+  - name: Discounts
+  - name: Payments
+  - name: Guest Services
+  - name: Reception
+  - name: Housekeeping
+  - name: Maintenance
+  - name: Admin
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Register guest account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201': { description: Account created; server sets a Secure HttpOnly refresh cookie, content: { application/json: { schema: { $ref: '#/components/schemas/AuthSessionEnvelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { description: Email already exists }
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Request a password reset without revealing whether an account exists
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordResetRequest' }
+      responses:
+        '202': { description: Request accepted; response must not reveal account existence }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { description: Rate limit exceeded }
+  /contact/messages:
+    post:
+      tags: [Guest Services]
+      security: []
+      summary: Submit a public contact message to the hotel team
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContactMessageRequest' }
+      responses:
+        '202': { description: Message accepted for delivery }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { description: Rate limit exceeded }
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Authenticate guest or staff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { description: Authenticated; server sets a Secure HttpOnly refresh cookie, content: { application/json: { schema: { $ref: '#/components/schemas/AuthSessionEnvelope' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      security:
+        - refreshCookie: []
+      summary: Rotate the HttpOnly refresh cookie and issue a new access token
+      responses:
+        '200': { description: Rotated session, content: { application/json: { schema: { $ref: '#/components/schemas/AuthSessionEnvelope' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      responses:
+        '204': { description: Session revoked and refresh cookie cleared }
+  /rooms:
+    get:
+      tags: [Rooms]
+      security: []
+      summary: List public rooms
+      responses:
+        '200': { description: Rooms, content: { application/json: { schema: { $ref: '#/components/schemas/RoomListEnvelope' } } } }
+  /room-types:
+    get:
+      tags: [Rooms]
+      security: []
+      summary: List room types and capacity/base price
+      responses:
+        '200': { description: Room types, content: { application/json: { schema: { $ref: '#/components/schemas/RoomTypeListEnvelope' } } } }
+  /nationalities:
+    get:
+      tags: [Guest Services]
+      security: []
+      summary: List nationalities for guest registration and check-in
+      responses:
+        '200': { description: Nationalities, content: { application/json: { schema: { $ref: '#/components/schemas/NationalityListEnvelope' } } } }
+  /rooms/availability:
+    get:
+      tags: [Rooms]
+      security: []
+      summary: Search available rooms for a date range
+      parameters:
+        - { in: query, name: checkInDate, required: true, schema: { type: string, format: date } }
+        - { in: query, name: checkOutDate, required: true, schema: { type: string, format: date } }
+        - { in: query, name: guestsCount, required: true, schema: { type: integer, minimum: 1 } }
+        - { in: query, name: roomTypeId, required: false, schema: { type: integer } }
+      responses:
+        '200': { description: Availability result, content: { application/json: { schema: { $ref: '#/components/schemas/RoomListEnvelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /bookings:
+    post:
+      tags: [Bookings]
+      summary: Recheck availability and create a Pending booking
+      description: Server must atomically recheck room availability. Confirm only after verified payment success.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateBookingRequest' }
+      responses:
+        '201': { description: Pending booking created, content: { application/json: { schema: { $ref: '#/components/schemas/BookingCreatedEnvelope' } } } }
+        '409': { description: Room no longer available }
+        '422': { description: Validation or capacity failure }
+  /admin/bookings:
+    get:
+      tags: [Bookings]
+      summary: List bookings for authorized administration and reception staff
+      responses:
+        '200': { description: Administrative booking list, content: { application/json: { schema: { $ref: '#/components/schemas/BookingListEnvelope' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /bookings/me:
+    get:
+      tags: [Bookings]
+      summary: Get bookings belonging to authenticated guest only
+      responses:
+        '200': { description: Guest booking history, content: { application/json: { schema: { $ref: '#/components/schemas/BookingListEnvelope' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /bookings/by-reference/{reference}:
+    get:
+      tags: [Bookings]
+      summary: Resolve a booking reference for the authenticated guest or authorized staff
+      parameters:
+        - { in: path, name: reference, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Booking, content: { application/json: { schema: { $ref: '#/components/schemas/BookingEnvelope' } } } }
+  /bookings/{bookingId}:
+    parameters:
+      - { $ref: '#/components/parameters/BookingId' }
+    get:
+      tags: [Bookings]
+      summary: Get booking details (owner or authorized staff)
+      responses:
+        '200': { description: Booking, content: { application/json: { schema: { $ref: '#/components/schemas/BookingEnvelope' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Bookings]
+      summary: Modify booking; preserve original if new dates unavailable or payment fails
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ModifyBookingRequest' }
+      responses:
+        '200': { description: Updated booking or additional payment requirement, content: { application/json: { schema: { $ref: '#/components/schemas/ModifyBookingResultEnvelope' } } } }
+        '409': { description: Requested room/dates unavailable; original unchanged }
+  /bookings/{bookingId}/cancellation-quote:
+    get:
+      tags: [Bookings]
+      summary: Calculate cancellation terms and estimated refund from active hotel policy
+      parameters:
+        - { $ref: '#/components/parameters/BookingId' }
+      responses:
+        '200': { description: Cancellation quote, content: { application/json: { schema: { $ref: '#/components/schemas/CancellationQuoteEnvelope' } } } }
+  /bookings/{bookingId}/cancel:
+    post:
+      tags: [Bookings]
+      summary: Cancel booking and create refund request only if eligible
+      parameters:
+        - { $ref: '#/components/parameters/BookingId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CancelBookingRequest' }
+      responses:
+        '200': { description: Cancellation and separate refund state, content: { application/json: { schema: { $ref: '#/components/schemas/CancelResultEnvelope' } } } }
+        '409': { description: Booking cannot be cancelled }
+  /discounts/validate:
+    post:
+      tags: [Discounts]
+      summary: Validate discount code and calculate discount on server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DiscountValidationRequest' }
+      responses:
+        '200': { description: Validation result, content: { application/json: { schema: { $ref: '#/components/schemas/DiscountValidationEnvelope' } } } }
+  /payments:
+    post:
+      tags: [Payments]
+      summary: Create provider checkout/payment attempt (never accept raw card details)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePaymentRequest' }
+      responses:
+        '201': { description: Payment attempt, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentResultEnvelope' } } } }
+  /payments/{paymentId}/verify:
+    post:
+      tags: [Payments]
+      summary: Verify payment status server-side with provider
+      parameters:
+        - { in: path, name: paymentId, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Verified payment, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentResultEnvelope' } } } }
+  /refunds/{refundId}:
+    get:
+      tags: [Payments]
+      summary: Read refund status
+      parameters:
+        - { in: path, name: refundId, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Refund status, content: { application/json: { schema: { $ref: '#/components/schemas/RefundEnvelope' } } } }
+  /policies:
+    get:
+      tags: [Guest Services]
+      security: []
+      summary: List active hotel policies
+      responses:
+        '200': { description: Policies, content: { application/json: { schema: { $ref: '#/components/schemas/PolicyListEnvelope' } } } }
+  /service-requests:
+    post:
+      tags: [Guest Services]
+      summary: Create guest service request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateServiceRequest' }
+      responses:
+        '201': { description: Created request, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceRequestEnvelope' } } } }
+  /service-requests/me:
+    get:
+      tags: [Guest Services]
+      summary: List current guest service requests
+      responses:
+        '200': { description: Requests, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceRequestListEnvelope' } } } }
+  /service-requests/assigned-to-me:
+    get:
+      tags: [Guest Services]
+      summary: List service requests assigned to the authenticated staff member
+      responses:
+        '200': { description: Assigned requests, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceRequestListEnvelope' } } } }
+  /service-requests/{requestId}:
+    patch:
+      tags: [Guest Services]
+      summary: Update request status or assign staff (staff-authorized)
+      parameters:
+        - { in: path, name: requestId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateServiceRequest' }
+      responses:
+        '200': { description: Request updated, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceRequestEnvelope' } } } }
+  /admin/service-requests:
+    get:
+      tags: [Admin]
+      summary: List all service requests for operations management
+      responses:
+        '200': { description: Requests, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceRequestListEnvelope' } } } }
+  /feedback:
+    post:
+      tags: [Guest Services]
+      summary: Submit feedback for an eligible booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateFeedback' }
+      responses:
+        '201': { description: Feedback created }
+        '403': { description: Booking does not belong to current guest or is not eligible }
+  /chatbot/messages:
+    post:
+      tags: [Guest Services]
+      summary: Send chatbot message and receive answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChatMessageRequest' }
+      responses:
+        '200': { description: Chat response, content: { application/json: { schema: { $ref: '#/components/schemas/ChatMessageEnvelope' } } } }
+  /reception/bookings/{bookingId}/check-in:
+    post:
+      tags: [Reception]
+      summary: Verify guest identity then check in booking
+      parameters:
+        - { $ref: '#/components/parameters/BookingId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckInRequest' }
+      responses:
+        '200': { description: Checked-in booking }
+        '422': { description: Identity or booking verification failed; no status change }
+  /reception/bookings/{bookingId}/checkout-preview:
+    get:
+      tags: [Reception]
+      summary: Preview stay charges before checkout
+      parameters:
+        - { $ref: '#/components/parameters/BookingId' }
+      responses:
+        '200': { description: Charges preview, content: { application/json: { schema: { $ref: '#/components/schemas/CheckoutPreviewEnvelope' } } } }
+  /reception/bookings/{bookingId}/check-out:
+    post:
+      tags: [Reception]
+      summary: Generate one invoice and mark booking checked out
+      parameters:
+        - { $ref: '#/components/parameters/BookingId' }
+      responses:
+        '200': { description: Invoice and checkout result, content: { application/json: { schema: { $ref: '#/components/schemas/CheckoutResultEnvelope' } } } }
+  /admin/invoices:
+    get:
+      tags: [Admin]
+      summary: List invoices with associated booking, guest and payment summary; permit Admin and Receptionist roles only
+      responses:
+        '200': { description: Invoice list, content: { application/json: { schema: { $ref: '#/components/schemas/InvoiceListEnvelope' } } } }
+  /invoices/by-booking/{bookingId}:
+    get:
+      tags: [Reception]
+      summary: Get invoice for booking
+      parameters:
+        - { in: path, name: bookingId, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Invoice, content: { application/json: { schema: { $ref: '#/components/schemas/InvoiceEnvelope' } } } }
+  /housekeeping/tasks/me:
+    get:
+      tags: [Housekeeping]
+      summary: List tasks assigned to authenticated staff member
+      responses:
+        '200': { description: Assigned tasks, content: { application/json: { schema: { $ref: '#/components/schemas/CleaningTaskListEnvelope' } } } }
+  /housekeeping/tasks:
+    post:
+      tags: [Housekeeping]
+      summary: Assign cleaning task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCleaningTask' }
+      responses:
+        '201': { description: Task created }
+  /housekeeping/tasks/{taskId}/complete:
+    post:
+      tags: [Housekeeping]
+      summary: Complete cleaning task; make room Available only if inspection passes
+      parameters:
+        - { in: path, name: taskId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompleteCleaningTask' }
+      responses:
+        '200': { description: Task updated }
+  /maintenance/issues:
+    post:
+      tags: [Maintenance]
+      summary: Report room maintenance issue and set room Maintenance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateMaintenanceIssue' }
+      responses:
+        '201': { description: Issue created }
+  /maintenance/issues/me:
+    get:
+      tags: [Maintenance]
+      summary: List maintenance issues assigned to or reported by the authenticated staff member
+      responses:
+        '200': { description: Staff maintenance issues, content: { application/json: { schema: { $ref: '#/components/schemas/MaintenanceIssueListEnvelope' } } } }
+  /maintenance/issues/{issueId}:
+    patch:
+      tags: [Maintenance]
+      summary: Update maintenance issue status or assignment
+      parameters:
+        - { in: path, name: issueId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateMaintenanceIssue' }
+      responses:
+        '200': { description: Issue updated }
+  /admin/maintenance/issues:
+    get:
+      tags: [Admin, Maintenance]
+      summary: List maintenance issues for authorized staff
+      responses:
+        '200': { description: Issues, content: { application/json: { schema: { $ref: '#/components/schemas/MaintenanceIssueListEnvelope' } } } }
+  /admin/rooms:
+    get:
+      tags: [Admin]
+      summary: List all rooms for authorized administration
+      responses:
+        '200': { description: Administrative room list, content: { application/json: { schema: { $ref: '#/components/schemas/RoomListEnvelope' } } } }
+    post:
+      tags: [Admin]
+      summary: Create room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateRoom' }
+      responses:
+        '201': { description: Room created }
+  /admin/rooms/{roomId}:
+    patch:
+      tags: [Admin]
+      summary: Update room
+      parameters:
+        - { in: path, name: roomId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateRoom' }
+      responses:
+        '200': { description: Room updated }
+    delete:
+      tags: [Admin]
+      summary: Deactivate room (soft delete recommended)
+      parameters:
+        - { in: path, name: roomId, required: true, schema: { type: integer } }
+      responses:
+        '204': { description: Room deactivated }
+  /admin/staff:
+    get:
+      tags: [Admin]
+      summary: List staff members
+      responses:
+        '200': { description: Staff, content: { application/json: { schema: { $ref: '#/components/schemas/StaffListEnvelope' } } } }
+    post:
+      tags: [Admin]
+      summary: Create staff member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateStaff' }
+      responses:
+        '201': { description: Staff created }
+  /admin/staff/{staffId}:
+    patch:
+      tags: [Admin]
+      summary: Update staff member
+      parameters:
+        - { in: path, name: staffId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateStaff' }
+      responses:
+        '200': { description: Staff updated }
+  /admin/policies:
+    get:
+      tags: [Admin]
+      summary: List all hotel policies including inactive policies
+      responses:
+        '200': { description: Policies, content: { application/json: { schema: { $ref: '#/components/schemas/PolicyListEnvelope' } } } }
+    post:
+      tags: [Admin]
+      summary: Create hotel policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateHotelPolicy' }
+      responses:
+        '201': { description: Policy created }
+  /admin/policies/{policyId}:
+    patch:
+      tags: [Admin]
+      summary: Update or deactivate hotel policy
+      parameters:
+        - { in: path, name: policyId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateHotelPolicy' }
+      responses:
+        '200': { description: Policy updated }
+  /admin/room-types/{roomTypeId}/price:
+    patch:
+      tags: [Admin]
+      summary: Update room type base price
+      parameters:
+        - { in: path, name: roomTypeId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdatePrice' }
+      responses:
+        '200': { description: Price updated }
+  /admin/reports:
+    get:
+      tags: [Admin]
+      summary: Generate administrative report
+      parameters:
+        - { in: query, name: from, required: true, schema: { type: string, format: date } }
+        - { in: query, name: to, required: true, schema: { type: string, format: date } }
+        - { in: query, name: reportType, required: true, schema: { type: string, enum: [occupancy, revenue, bookings, operations] } }
+      responses:
+        '200': { description: Report data, content: { application/json: { schema: { $ref: '#/components/schemas/AdminReportEnvelope' } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+    refreshCookie: { type: apiKey, in: cookie, name: grh_refresh }
+  parameters:
+    BookingId: { in: path, name: bookingId, required: true, schema: { type: integer } }
+  responses:
+    BadRequest: { description: Invalid request, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+    Unauthorized: { description: Authentication required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+    NotFound: { description: Resource not found, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  schemas:
+    ApiError:
+      type: object
+      required: [statusCode, code, message]
+      properties:
+        statusCode: { type: integer }
+        code: { type: string }
+        message: { type: string }
+        details: { nullable: true }
+    ApiEnvelope:
+      type: object
+      required: [data]
+      properties: { data: {} }
+    RegisterRequest:
+      type: object
+      required: [fullName, email, phone, password, nationalityId]
+      properties:
+        fullName: { type: string, minLength: 2 }
+        email: { type: string, format: email }
+        phone: { type: string }
+        password: { type: string, minLength: 10, writeOnly: true }
+        nationalityId: { type: integer }
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+    ContactMessageRequest:
+      type: object
+      required: [fullName, email, subject, message]
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 120 }
+        email: { type: string, format: email }
+        phone: { type: string, maxLength: 40 }
+        subject: { type: string, enum: [reservation, room, event, feedback, other] }
+        message: { type: string, minLength: 5, maxLength: 5000 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, writeOnly: true }
+    AuthSession:
+      type: object
+      required: [accessToken, expiresIn, user]
+      properties:
+        accessToken: { type: string }
+        expiresIn: { type: integer }
+        user:
+          type: object
+          properties:
+            guestId: { type: integer }
+            fullName: { type: string }
+            email: { type: string, format: email }
+            phone: { type: string }
+            nationalityId: { type: integer }
+            roles: { type: array, items: { type: string } }
+    Guest:
+      type: object
+      properties:
+        guestId: { type: integer }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        nationalityId: { type: integer }
+        nationality: { $ref: '#/components/schemas/Nationality' }
+    Nationality:
+      type: object
+      properties:
+        nationalityId: { type: integer }
+        countryName: { type: string }
+    RoomType:
+      type: object
+      properties:
+        roomTypeId: { type: integer }
+        typeName: { type: string }
+        capacity: { type: integer }
+        basePrice: { type: number, format: double }
+        currency: { type: string, description: Optional ISO 4217 currency code for displayed prices }
+    Room:
+      type: object
+      properties:
+        roomId: { type: integer }
+        roomNumber: { type: string }
+        floor: { type: integer }
+        status: { type: string }
+        roomTypeId: { type: integer }
+        roomType: { $ref: '#/components/schemas/RoomType' }
+    Booking:
+      type: object
+      properties:
+        bookingId: { type: integer }
+        bookingReference: { type: string, description: Human-readable reference derived from bookingId; not a separate ERD column. }
+        guestId: { type: integer }
+        roomId: { type: integer }
+        checkInDate: { type: string, format: date }
+        checkOutDate: { type: string, format: date }
+        bookingStatus: { type: string, enum: [Pending, Confirmed, CheckedIn, CheckedOut, Cancelled] }
+        guestsCount: { type: integer }
+        priceAtBooking: { type: number }
+        currency: { type: string, description: ISO 4217 currency code for the booking price }
+        discountId: { type: integer, nullable: true }
+        guest: { $ref: '#/components/schemas/Guest' }
+        room: { $ref: '#/components/schemas/Room' }
+        payments: { type: array, items: { $ref: '#/components/schemas/Payment' } }
+    Payment:
+      type: object
+      properties:
+        paymentId: { type: integer }
+        bookingId: { type: integer }
+        amount: { type: number }
+        paymentDate: { type: string, format: date-time, nullable: true }
+        method: { type: string }
+        status: { type: string, enum: [Pending, Authorized, Paid, Failed, Refunded, PartiallyRefunded] }
+        gatewayReference: { type: string, nullable: true }
+        currency: { type: string, description: ISO 4217 currency code for the payment amount }
+    Refund:
+      type: object
+      properties:
+        refundId: { type: integer }
+        paymentId: { type: integer }
+        amount: { type: number }
+        refundDate: { type: string, format: date-time, nullable: true }
+        status: { type: string, enum: [Pending, Processing, Succeeded, Failed] }
+    Invoice:
+      type: object
+      properties:
+        invoiceId: { type: integer }
+        bookingId: { type: integer }
+        issuedAt: { type: string, format: date-time }
+        subtotal: { type: number }
+        taxAmount: { type: number }
+        totalAmount: { type: number }
+        currency: { type: string, description: ISO 4217 currency code for invoice totals }
+        booking: { $ref: '#/components/schemas/Booking' }
+    HotelPolicy:
+      type: object
+      properties:
+        policyId: { type: integer }
+        policyType: { type: string }
+        policyText: { type: string }
+        isActive: { type: boolean }
+    ServiceRequest:
+      type: object
+      properties:
+        requestId: { type: integer }
+        bookingId: { type: integer }
+        guestId: { type: integer }
+        requestType: { type: string }
+        description: { type: string }
+        status: { type: string }
+        requestedAt: { type: string, format: date-time }
+        assignedStaffId: { type: integer, nullable: true }
+        guest: { $ref: '#/components/schemas/Guest' }
+        room: { $ref: '#/components/schemas/Room' }
+    CleaningTask:
+      type: object
+      properties:
+        taskId: { type: integer }
+        roomId: { type: integer }
+        staffId: { type: integer }
+        scheduledAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time, nullable: true }
+        status: { type: string }
+    MaintenanceIssue:
+      type: object
+      properties:
+        issueId: { type: integer }
+        roomId: { type: integer }
+        reportedByStaffId: { type: integer }
+        description: { type: string }
+        priority: { type: string }
+        status: { type: string }
+        reportedAt: { type: string, format: date-time }
+        assignedStaffId: { type: integer, nullable: true }
+    Feedback:
+      type: object
+      properties:
+        feedbackId: { type: integer }
+        guestId: { type: integer }
+        bookingId: { type: integer }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comments: { type: string }
+        submittedAt: { type: string, format: date-time }
+    Staff:
+      type: object
+      properties:
+        staffId: { type: integer }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        role: { type: string }
+        employmentStatus: { type: string }
+    CreateBookingRequest:
+      type: object
+      required: [roomId, checkInDate, checkOutDate, guestsCount, fullName, email, phone, nationalityId]
+      properties:
+        roomId: { type: integer }
+        roomTypeId: { type: integer }
+        checkInDate: { type: string, format: date }
+        checkOutDate: { type: string, format: date }
+        guestsCount: { type: integer, minimum: 1 }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        nationalityId: { type: integer }
+        discountCode: { type: string }
+        specialRequests: { type: string }
+    ModifyBookingRequest:
+      type: object
+      required: [checkInDate, checkOutDate, guestsCount]
+      properties:
+        checkInDate: { type: string, format: date }
+        checkOutDate: { type: string, format: date }
+        guestsCount: { type: integer, minimum: 1 }
+        roomId: { type: integer }
+    CancelBookingRequest:
+      type: object
+      required: [reason]
+      properties: { reason: { type: string }, additionalDetails: { type: string } }
+    CancellationQuote:
+      type: object
+      properties:
+        bookingId: { type: integer }
+        canCancel: { type: boolean }
+        cancellationFee: { type: number }
+        refundAmount: { type: number }
+        currency: { type: string }
+        policyText: { type: string }
+    DiscountValidationRequest:
+      type: object
+      required: [code, bookingAmount, checkInDate]
+      properties:
+        code: { type: string }
+        bookingAmount: { type: number }
+        checkInDate: { type: string, format: date }
+    DiscountValidationResult:
+      type: object
+      properties:
+        valid: { type: boolean }
+        discountAmount: { type: number }
+        finalAmount: { type: number }
+        reason: { type: string }
+    CreatePaymentRequest:
+      type: object
+      required: [bookingId, method, returnUrl]
+      properties:
+        bookingId: { type: integer }
+        method: { type: string }
+        returnUrl: { type: string, format: uri }
+    CreateServiceRequest:
+      type: object
+      required: [bookingReference, requestType, description]
+      properties:
+        bookingReference: { type: string }
+        requestType: { type: string }
+        description: { type: string }
+    UpdateServiceRequest:
+      type: object
+      properties:
+        status: { type: string, enum: [Pending, Assigned, InProgress, Completed, Cancelled] }
+        assignedStaffId: { type: integer, nullable: true }
+    CreateHotelPolicy:
+      type: object
+      required: [policyType, policyText, isActive]
+      properties:
+        policyType: { type: string }
+        policyText: { type: string }
+        isActive: { type: boolean }
+    UpdateHotelPolicy:
+      type: object
+      properties:
+        policyType: { type: string }
+        policyText: { type: string }
+        isActive: { type: boolean }
+    CreateFeedback:
+      type: object
+      required: [bookingReference, rating, comments]
+      properties:
+        bookingReference: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comments: { type: string }
+    ChatMessageRequest:
+      type: object
+      required: [messageText]
+      properties:
+        conversationId: { type: integer, nullable: true }
+        messageText: { type: string }
+    CheckInRequest:
+      type: object
+      required: [guestIdDocumentReference, nationalityId]
+      properties:
+        guestIdDocumentReference: { type: string }
+        nationalityId: { type: integer }
+    CreateCleaningTask:
+      type: object
+      required: [roomId, staffId, scheduledAt]
+      properties:
+        roomId: { type: integer }
+        staffId: { type: integer }
+        scheduledAt: { type: string, format: date-time }
+    CompleteCleaningTask:
+      type: object
+      required: [inspectionPassed]
+      properties: { inspectionPassed: { type: boolean } }
+    CreateMaintenanceIssue:
+      type: object
+      required: [roomId, description, priority]
+      properties:
+        roomId: { type: integer }
+        description: { type: string }
+        priority: { type: string }
+        assignedStaffId: { type: integer }
+    UpdateMaintenanceIssue:
+      type: object
+      properties:
+        status: { type: string, enum: [Open, Assigned, InProgress, Resolved, Closed] }
+        priority: { type: string }
+        assignedStaffId: { type: integer, nullable: true }
+    CreateRoom:
+      type: object
+      required: [roomNumber, floor, status, roomTypeId]
+      properties:
+        roomNumber: { type: string }
+        floor: { type: integer }
+        status: { type: string }
+        roomTypeId: { type: integer }
+    UpdateRoom:
+      type: object
+      properties:
+        roomNumber: { type: string }
+        floor: { type: integer }
+        status: { type: string }
+        roomTypeId: { type: integer }
+    CreateStaff:
+      type: object
+      required: [fullName, email, phone, role, employmentStatus]
+      properties:
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        role: { type: string }
+        employmentStatus: { type: string }
+    UpdateStaff:
+      type: object
+      properties:
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        role: { type: string }
+        employmentStatus: { type: string }
+    UpdatePrice:
+      type: object
+      required: [basePrice]
+      properties: { basePrice: { type: number, minimum: 0 } }
+    AuthSessionEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { $ref: '#/components/schemas/AuthSession' } } }]
+    RoomListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Room' } } } }]
+    NationalityListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Nationality' } } } }]
+    RoomTypeListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/RoomType' } } } }]
+    BookingEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { $ref: '#/components/schemas/Booking' } } }]
+    BookingListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Booking' } } } }]
+    BookingCreatedEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: object, properties: { booking: { $ref: '#/components/schemas/Booking' }, paymentRequired: { type: boolean }, payment: { $ref: '#/components/schemas/Payment' }, paymentCheckoutUrl: { type: string, format: uri } } } } }]
+    ModifyBookingResultEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { $ref: '#/components/schemas/ModifyBookingResult' } } }]
+    ModifyBookingResult:
+      type: object
+      required: [booking, paymentRequired]
+      properties:
+        booking: { $ref: '#/components/schemas/Booking' }
+        paymentRequired: { type: boolean }
+        paymentCheckoutUrl: { type: string, format: uri }
+    CancellationQuoteEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { $ref: '#/components/schemas/CancellationQuote' } } }]
+    CancelResultEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: object, properties: { booking: { $ref: '#/components/schemas/Booking' }, refund: { $ref: '#/components/schemas/Refund' } } } } }]
+    DiscountValidationEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { $ref: '#/components/schemas/DiscountValidationResult' } } }]
+    PaymentResultEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: object, properties: { payment: { $ref: '#/components/schemas/Payment' }, checkoutUrl: { type: string, format: uri } } } } }]
+    RefundEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { $ref: '#/components/schemas/Refund' } } }]
+    PolicyListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/HotelPolicy' } } } }]
+    ServiceRequestEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { $ref: '#/components/schemas/ServiceRequest' } } }]
+    ServiceRequestListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/ServiceRequest' } } } }]
+    ChatMessageEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: object, properties: { conversationId: { type: integer }, message: { type: object } } } } }]
+    CheckoutPreviewEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: object, properties: { booking: { $ref: '#/components/schemas/Booking' }, subtotal: { type: number }, taxAmount: { type: number }, totalAmount: { type: number }, currency: { type: string } } } } }]
+    CheckoutResultEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: object, properties: { booking: { $ref: '#/components/schemas/Booking' }, invoice: { $ref: '#/components/schemas/Invoice' } } } } }]
+    InvoiceEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { $ref: '#/components/schemas/Invoice' } } }]
+    InvoiceListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Invoice' } } } }]
+    CleaningTaskListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/CleaningTask' } } } }]
+    MaintenanceIssueListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/MaintenanceIssue' } } } }]
+    StaffListEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Staff' } } } }]
+    AdminReportEnvelope:
+      allOf: [{ $ref: '#/components/schemas/ApiEnvelope' }, { type: object, properties: { data: { $ref: '#/components/schemas/AdminReport' } } }]
+    AdminReport:
+      type: object
+      required: [reportType, from, to, generatedAt, rows]
+      properties:
+        reportType: { type: string }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        generatedAt: { type: string, format: date-time }
+        summary:
+          type: object
+          properties:
+            totalRevenue: { type: number }
+            currency: { type: string }
+            occupancyRate: { type: number }
+            bookingCount: { type: integer }
+            taskCompletionRate: { type: number }
+        rows:
+          type: array
+          items: { type: object, additionalProperties: true }

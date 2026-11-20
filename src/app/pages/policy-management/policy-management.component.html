@@ -1,0 +1,204 @@
+<div class="announcement">
+<p><span>✦</span> GRAND ROYAL HOTEL - ADMINISTRATION <span>✦</span></p>
+</div>
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/admin-dashboard">Dashboard</a></li>
+<li><a routerLink="/room-management">Rooms</a></li>
+<li><a routerLink="/booking-management">Bookings</a></li>
+<li><a routerLink="/staff-management">Staff</a></li>
+<li><a routerLink="/service-requests-management">Services</a></li>
+</ul>
+<a class="nav-cta logout-link" routerLink="/login">LOG OUT</a>
+</nav>
+</header>
+
+
+<main class="policy-page">
+<section class="policy-hero">
+<div class="container">
+<span>HOTEL RULES &amp; REGULATIONS</span>
+<h1>Hotel Policy Management</h1>
+<p>Manage hotel policies, booking conditions and guest regulations.</p>
+</div>
+</section>
+<section class="container policy-content">
+<div class="policy-stats">
+<div class="policy-stat">
+<span>Total Policies</span>
+<h2>8</h2>
+</div>
+<div class="policy-stat">
+<span>Active Policies</span>
+<h2>7</h2>
+</div>
+<div class="policy-stat">
+<span>Inactive Policies</span>
+<h2>1</h2>
+</div>
+</div>
+<section class="policy-list-section">
+<div class="policy-heading">
+<div>
+<span>HOTEL REGULATIONS</span>
+<h2>Current Policies</h2>
+</div>
+</div>
+<div class="policy-grid">
+<article class="policy-card">
+<div class="policy-card-top">
+<span class="policy-category">CHECK-IN / CHECK-OUT</span>
+<span class="policy-active">Active</span>
+</div>
+<h3>Arrival &amp; Departure Policy</h3>
+<p>Check-in starts at 02:00 PM. Check-out must be completed by 12:00 PM.</p>
+<div class="policy-card-footer">
+<span>Last updated: 01 Nov 2026</span>
+<button class="policy-edit-btn" type="button">EDIT POLICY</button>
+</div>
+</article>
+<article class="policy-card">
+<div class="policy-card-top">
+<span class="policy-category">CANCELLATION</span>
+<span class="policy-active">Active</span>
+</div>
+<h3>Cancellation Policy</h3>
+<p>Guests can cancel eligible bookings according to the cancellation deadline and booking terms.</p>
+<div class="policy-card-footer">
+<span>Last updated: 02 Nov 2026</span>
+<button class="policy-edit-btn" type="button">EDIT POLICY</button>
+</div>
+</article>
+<article class="policy-card">
+<div class="policy-card-top">
+<span class="policy-category">REFUNDS</span>
+<span class="policy-active">Active</span>
+</div>
+<h3>Refund Policy</h3>
+<p>Refund eligibility and amounts are determined by the cancellation terms and payment records.</p>
+<div class="policy-card-footer">
+<span>Last updated: 02 Nov 2026</span>
+<button class="policy-edit-btn" type="button">EDIT POLICY</button>
+</div>
+</article>
+<article class="policy-card">
+<div class="policy-card-top">
+<span class="policy-category">PAYMENT</span>
+<span class="policy-active">Active</span>
+</div>
+<h3>Payment Policy</h3>
+<p>Guests must complete the required payment according to the selected booking conditions.</p>
+<div class="policy-card-footer">
+<span>Last updated: 03 Nov 2026</span>
+<button class="policy-edit-btn" type="button">EDIT POLICY</button>
+</div>
+</article>
+<article class="policy-card">
+<div class="policy-card-top">
+<span class="policy-category">CHILDREN &amp; EXTRA GUESTS</span>
+<span class="policy-active">Active</span>
+</div>
+<h3>Children &amp; Extra Guests</h3>
+<p>Children and additional guests are subject to room capacity and hotel accommodation rules.</p>
+<div class="policy-card-footer">
+<span>Last updated: 04 Nov 2026</span>
+<button class="policy-edit-btn" type="button">EDIT POLICY</button>
+</div>
+</article>
+<article class="policy-card">
+<div class="policy-card-top">
+<span class="policy-category">PETS</span>
+<span class="policy-inactive">Inactive</span>
+</div>
+<h3>Pet Policy</h3>
+<p>Pet accommodation is currently not available under the standard hotel policy.</p>
+<div class="policy-card-footer">
+<span>Last updated: 04 Nov 2026</span>
+<button class="policy-edit-btn" type="button">EDIT POLICY</button>
+</div>
+</article>
+<article class="policy-card">
+<div class="policy-card-top">
+<span class="policy-category">BOOKING MODIFICATION</span>
+<span class="policy-active">Active</span>
+</div>
+<h3>Booking Modification</h3>
+<p>Booking changes depend on room availability, price differences and reservation conditions.</p>
+<div class="policy-card-footer">
+<span>Last updated: 05 Nov 2026</span>
+<button class="policy-edit-btn" type="button">EDIT POLICY</button>
+</div>
+</article>
+<article class="policy-card">
+<div class="policy-card-top">
+<span class="policy-category">GUEST CONDUCT</span>
+<span class="policy-active">Active</span>
+</div>
+<h3>Guest Conduct Policy</h3>
+<p>Guests are expected to respect hotel property, staff and other guests during their stay.</p>
+<div class="policy-card-footer">
+<span>Last updated: 06 Nov 2026</span>
+<button class="policy-edit-btn" type="button">EDIT POLICY</button>
+</div>
+</article>
+</div>
+</section>
+<section class="policy-form-section">
+<div class="policy-heading">
+<div>
+<span>POLICY CONFIGURATION</span>
+<h2>Add New Policy</h2>
+</div>
+</div>
+<form action="#" class="policy-form" method="post">
+<div class="policy-form-group">
+<label for="policy-title">Policy Title</label>
+<input id="policy-title" name="policyTitle" placeholder="Enter policy title" required type="text"/>
+</div>
+<div class="policy-form-group">
+<label for="policy-category">Policy Category</label>
+<select id="policy-category" name="policyCategory" required>
+<option value="">Select Category</option>
+<option>Check-in / Check-out</option>
+<option>Cancellation</option>
+<option>Refunds</option>
+<option>Payment</option>
+<option>Children &amp; Extra Guests</option>
+<option>Pets</option>
+<option>Booking Modification</option>
+<option>Guest Conduct</option>
+<option>Other</option>
+</select>
+</div>
+<div class="policy-form-group full-width">
+<label for="policy-description">Policy Description</label>
+<textarea id="policy-description" name="policyDescription" placeholder="Write the full policy details..." required rows="5"></textarea>
+</div>
+<div class="policy-form-group">
+<label for="policy-status">Policy Status</label>
+<select id="policy-status" name="policyStatus" required>
+<option>Active</option>
+<option>Inactive</option>
+</select>
+</div>
+<div class="policy-form-actions">
+<button class="policy-reset-btn" type="reset">CLEAR FORM</button>
+<button class="policy-save-btn" type="submit">SAVE POLICY</button>
+</div>
+</form>
+</section>
+<div class="policy-back">
+<a routerLink="/admin-dashboard">← Back to Admin Dashboard</a>
+</div>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>

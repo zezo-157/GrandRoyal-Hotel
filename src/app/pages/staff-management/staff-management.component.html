@@ -1,0 +1,196 @@
+<div class="announcement">
+<p>✦ GRAND ROYAL HOTEL ADMINISTRATION ✦</p>
+</div>
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/admin-dashboard">Dashboard</a></li>
+<li><a routerLink="/room-management">Rooms</a></li>
+<li><a routerLink="/booking-management">Bookings</a></li>
+<li><a class="active" routerLink="/staff-management">Staff</a></li>
+<li><a routerLink="/service-requests-management">Services</a></li>
+</ul>
+<a class="nav-cta logout-link" routerLink="/login">LOG OUT</a>
+</nav>
+</header>
+
+
+<main class="staff-management-page">
+<section class="staff-management-hero">
+<div class="container">
+<span>ADMINISTRATION PANEL</span>
+<h1>Staff Management</h1>
+<p>Manage hotel employees, departments and staff information.</p>
+</div>
+</section>
+<section class="container staff-management-content">
+<div class="staff-management-stats">
+<div class="staff-stat-card">
+<span>Total Employees</span>
+<h2>48</h2>
+<p>Registered staff members</p>
+</div>
+<div class="staff-stat-card">
+<span>Active Employees</span>
+<h2>42</h2>
+<p>Currently working</p>
+</div>
+<div class="staff-stat-card">
+<span>On Leave</span>
+<h2>06</h2>
+<p>Currently on leave</p>
+</div>
+<div class="staff-stat-card">
+<span>Departments</span>
+<h2>05</h2>
+<p>Hotel departments</p>
+</div>
+</div>
+<div class="staff-section-header">
+<div>
+<span>EMPLOYEE DIRECTORY</span>
+<h2>Hotel Employees</h2>
+</div>
+<a class="staff-add-btn" href="#add-employee">+ ADD NEW EMPLOYEE</a>
+</div>
+<div class="staff-table-wrapper">
+<table class="staff-table staff-management-table">
+<thead>
+<tr>
+<th>Employee</th>
+<th>Email</th>
+<th>Department</th>
+<th>Position</th>
+<th>Hire Date</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ahmed Hassan</td>
+<td>ahmed@grandroyal.com</td>
+<td>Reception</td>
+<td>Receptionist</td>
+<td>2024-03-15</td>
+<td><span class="staff-status active">Active</span></td>
+<td>
+<button class="staff-edit-btn" type="button">Edit</button>
+<button class="staff-delete-btn" type="button">Delete</button>
+</td>
+</tr>
+<tr>
+<td>Omar Ali</td>
+<td>omar@grandroyal.com</td>
+<td>Housekeeping</td>
+<td>Supervisor</td>
+<td>2023-08-10</td>
+<td><span class="staff-status active">Active</span></td>
+<td>
+<button class="staff-edit-btn" type="button">Edit</button>
+<button class="staff-delete-btn" type="button">Delete</button>
+</td>
+</tr>
+<tr>
+<td>Mohamed Adel</td>
+<td>mohamed@grandroyal.com</td>
+<td>Maintenance</td>
+<td>Technician</td>
+<td>2022-11-20</td>
+<td><span class="staff-status leave">On Leave</span></td>
+<td>
+<button class="staff-edit-btn" type="button">Edit</button>
+<button class="staff-delete-btn" type="button">Delete</button>
+</td>
+</tr>
+<tr>
+<td>Mostafa Samir</td>
+<td>mostafa@grandroyal.com</td>
+<td>Restaurant</td>
+<td>Manager</td>
+<td>2023-01-05</td>
+<td><span class="staff-status active">Active</span></td>
+<td>
+<button class="staff-edit-btn" type="button">Edit</button>
+<button class="staff-delete-btn" type="button">Delete</button>
+</td>
+</tr>
+<tr>
+<td>Youssef Mahmoud</td>
+<td>youssef@grandroyal.com</td>
+<td>Management</td>
+<td>Hotel Manager</td>
+<td>2021-06-12</td>
+<td><span class="staff-status active">Active</span></td>
+<td>
+<button class="staff-edit-btn" type="button">Edit</button>
+<button class="staff-delete-btn" type="button">Delete</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section class="staff-add-section" id="add-employee">
+<div class="staff-form-heading">
+<span>EMPLOYEE REGISTRATION</span>
+<h2>Add New Employee</h2>
+<p>Enter the employee information below.</p>
+</div>
+<form action="#" class="staff-add-form" method="post">
+<div class="staff-form-grid">
+<div class="staff-form-group">
+<label for="staff-full-name">Full Name</label>
+<input id="staff-full-name" name="fullName" placeholder="Enter employee name" required="" type="text"/>
+</div>
+<div class="staff-form-group">
+<label for="staff-email-address">Email Address</label>
+<input id="staff-email-address" name="emailAddress" placeholder="employee@grandroyal.com" required="" type="email"/>
+</div>
+<div class="staff-form-group">
+<label for="staff-phone-number">Phone Number</label>
+<input id="staff-phone-number" name="phoneNumber" placeholder="Enter phone number" required="" type="tel"/>
+</div>
+<div class="staff-form-group">
+<label for="staff-department">Department</label>
+<select id="staff-department" name="department" required="">
+<option value="">Select Department</option>
+<option>Reception</option>
+<option>Housekeeping</option>
+<option>Maintenance</option>
+<option>Restaurant</option>
+<option>Management</option>
+</select>
+</div>
+<div class="staff-form-group">
+<label for="staff-position">Position</label>
+<input id="staff-position" name="position" placeholder="Enter job position" required="" type="text"/>
+</div>
+<div class="staff-form-group">
+<label for="staff-employment-status">Employment Status</label>
+<select id="staff-employment-status" name="employmentStatus" required="">
+<option value="">Select Status</option>
+<option>Active</option>
+<option>On Leave</option>
+<option>Inactive</option>
+</select>
+</div>
+</div>
+<button class="staff-submit-btn" type="submit">
+                        ADD EMPLOYEE
+                    </button>
+</form>
+</section>
+<div class="staff-back-link">
+<a routerLink="/admin-dashboard">← Back to Admin Dashboard</a>
+</div>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>

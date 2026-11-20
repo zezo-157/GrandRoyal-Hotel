@@ -1,0 +1,246 @@
+<div class="announcement">
+<p><span>✦</span> GRAND ROYAL HOTEL ADMINISTRATION <span>✦</span></p>
+</div>
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/admin-dashboard">Dashboard</a></li>
+<li><a class="active" routerLink="/room-management">Rooms</a></li>
+<li><a routerLink="/booking-management">Bookings</a></li>
+<li><a routerLink="/staff-management">Staff</a></li>
+<li><a routerLink="/service-requests-management">Services</a></li>
+</ul>
+<a class="nav-cta logout-link" routerLink="/login">LOG OUT</a>
+</nav>
+</header>
+
+
+<main>
+<!-- Hero -->
+<section class="room-management-hero">
+<div class="container">
+<p>HOTEL ADMINISTRATION</p>
+<h1>Room Management</h1>
+<span>Manage rooms, prices, availability and maintenance.</span>
+</div>
+</section>
+<section class="room-management-section">
+<div class="container">
+<!-- Heading -->
+<div class="room-management-heading">
+<div>
+<p>ROOM OPERATIONS</p>
+<h2>Manage Hotel Rooms</h2>
+</div>
+<a class="add-room-btn" href="#add-room">+ ADD NEW ROOM</a>
+</div>
+<!-- Statistics -->
+<div class="room-management-stats">
+<div class="room-management-stat">
+<span>Total Rooms</span>
+<h3>120</h3>
+</div>
+<div class="room-management-stat">
+<span>Available</span>
+<h3>35</h3>
+</div>
+<div class="room-management-stat">
+<span>Occupied</span>
+<h3>75</h3>
+</div>
+<div class="room-management-stat">
+<span>Maintenance</span>
+<h3>10</h3>
+</div>
+</div>
+<!-- Filters -->
+<div class="room-management-filters">
+<div>
+<h3>All Hotel Rooms</h3>
+<p>Review and manage registered rooms.</p>
+</div>
+<div class="room-filter-controls">
+<input aria-label="Search by room number" id="room-search" name="roomSearch" placeholder="Search by room number..." type="search"/>
+<select aria-label="Filter by room type" id="room-type-filter" name="roomTypeFilter">
+<option value="">All Room Types</option>
+<option>Deluxe Room</option>
+<option>Executive Suite</option>
+<option>Presidential Suite</option>
+</select>
+<select aria-label="Filter by room status" id="room-status-filter" name="roomStatusFilter">
+<option value="">All Statuses</option>
+<option>Available</option>
+<option>Occupied</option>
+<option>Maintenance</option>
+</select>
+</div>
+</div>
+<!-- Rooms Table -->
+<div class="room-management-table-wrapper">
+<div class="room-management-table-scroll">
+<table class="room-management-table">
+<thead>
+<tr>
+<th>Room Number</th>
+<th>Room Type</th>
+<th>Floor</th>
+<th>Capacity</th>
+<th>Price / Night</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#101</td>
+<td>Deluxe Room</td>
+<td>1</td>
+<td>2 Guests</td>
+<td>$150</td>
+<td><span class="room-admin-status available">Available</span></td>
+<td>
+<div class="room-admin-actions">
+<a class="room-edit-btn" href="#add-room">Edit</a>
+<button class="room-delete-btn" type="button">Delete</button>
+</div>
+</td>
+</tr>
+<tr>
+<td>#205</td>
+<td>Deluxe Room</td>
+<td>2</td>
+<td>2 Guests</td>
+<td>$150</td>
+<td><span class="room-admin-status occupied">Occupied</span></td>
+<td>
+<div class="room-admin-actions">
+<a class="room-edit-btn" href="#add-room">Edit</a>
+<button class="room-delete-btn" type="button">Delete</button>
+</div>
+</td>
+</tr>
+<tr>
+<td>#208</td>
+<td>Executive Suite</td>
+<td>2</td>
+<td>3 Guests</td>
+<td>$250</td>
+<td><span class="room-admin-status available">Available</span></td>
+<td>
+<div class="room-admin-actions">
+<a class="room-edit-btn" href="#add-room">Edit</a>
+<button class="room-delete-btn" type="button">Delete</button>
+</div>
+</td>
+</tr>
+<tr>
+<td>#310</td>
+<td>Presidential Suite</td>
+<td>3</td>
+<td>4 Guests</td>
+<td>$500</td>
+<td><span class="room-admin-status maintenance">Maintenance</span></td>
+<td>
+<div class="room-admin-actions">
+<a class="room-edit-btn" href="#add-room">Edit</a>
+<button class="room-delete-btn" type="button">Delete</button>
+</div>
+</td>
+</tr>
+<tr>
+<td>#115</td>
+<td>Deluxe Room</td>
+<td>1</td>
+<td>2 Guests</td>
+<td>$150</td>
+<td><span class="room-admin-status available">Available</span></td>
+<td>
+<div class="room-admin-actions">
+<a class="room-edit-btn" href="#add-room">Edit</a>
+<button class="room-delete-btn" type="button">Delete</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Add Room Form -->
+<div class="add-room-section" id="add-room">
+<div class="add-room-heading">
+<p>ROOM CONFIGURATION</p>
+<h2>Add New Room</h2>
+<span>Enter the details of the new hotel room.</span>
+</div>
+<form action="#" class="add-room-form" method="post">
+<div class="add-room-form-grid">
+<div class="add-room-field">
+<label for="new-room-number">Room Number</label>
+<input id="new-room-number" name="roomNumber" placeholder="e.g. 401" required="" type="text"/>
+</div>
+<div class="add-room-field">
+<label for="new-room-type">Room Type</label>
+<select id="new-room-type" name="roomType" required="">
+<option value="">Select Room Type</option>
+<option value="deluxe">Deluxe Room</option>
+<option value="executive">Executive Suite</option>
+<option value="presidential">Presidential Suite</option>
+</select>
+</div>
+<div class="add-room-field">
+<label for="new-room-floor">Floor</label>
+<input id="new-room-floor" min="1" name="floor" placeholder="e.g. 4" required="" type="number"/>
+</div>
+<div class="add-room-field">
+<label for="new-room-capacity">Guest Capacity</label>
+<input id="new-room-capacity" name="capacity" readonly placeholder="Loaded from room type" type="number"/>
+</div>
+<div class="add-room-field">
+<label for="new-room-price">Price Per Night ($)</label>
+<input id="new-room-price" name="price" readonly placeholder="Loaded from room type" type="number"/>
+</div>
+<div class="add-room-field">
+<label for="new-room-status">Room Status</label>
+<select id="new-room-status" name="status" required="">
+<option value="">Select Status</option>
+<option value="Available">Available</option>
+<option value="Reserved">Reserved</option>
+<option value="Occupied">Occupied</option>
+<option value="Cleaning">Cleaning</option>
+<option value="Maintenance">Maintenance</option>
+</select>
+</div>
+</div>
+<button class="save-room-btn" type="submit">
+                        SAVE NEW ROOM
+                    </button>
+</form>
+</div>
+<div class="add-room-section" id="room-type-pricing">
+<div class="add-room-heading"><p>ROOM TYPE CONFIGURATION</p><h2>Update Room Type Pricing</h2><span>Base price belongs to the room type, not an individual room.</span></div>
+<form action="#" class="room-type-price-form" method="post">
+<div class="add-room-form-grid">
+<div class="add-room-field"><label for="price-room-type">Room Type</label><select id="price-room-type" name="roomTypeId" required><option value="">Select Room Type</option></select></div>
+<div class="add-room-field"><label for="room-type-base-price">New Base Price Per Night</label><input id="room-type-base-price" min="0.01" name="basePrice" required step="0.01" type="number" placeholder="Enter base price"/></div>
+</div>
+<button class="save-room-btn" type="submit">UPDATE BASE PRICE</button>
+</form>
+</div>
+<!-- Back -->
+<div class="room-management-back">
+<a routerLink="/admin-dashboard">← BACK TO ADMIN DASHBOARD</a>
+</div>
+</div>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<div class="container">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</div>
+</footer>

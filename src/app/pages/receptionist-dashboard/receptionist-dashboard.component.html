@@ -1,0 +1,207 @@
+<div class="announcement">
+<p><span>✦</span> GRAND ROYAL HOTEL - FRONT DESK <span>✦</span></p>
+</div>
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a class="active" routerLink="/receptionist-dashboard">Dashboard</a></li>
+<li><a routerLink="/booking-management">Bookings</a></li>
+<li><a routerLink="/invoice-management">Invoices</a></li>
+</ul>
+<a class="nav-cta logout-link" routerLink="/login">LOG OUT</a>
+</nav>
+</header>
+
+
+<main class="reception-page">
+<section class="reception-hero">
+<div class="container">
+<span>FRONT DESK OPERATIONS</span>
+<h1>Receptionist Dashboard</h1>
+<p>Manage guest arrivals, departures and hotel reservations.</p>
+</div>
+</section>
+<section class="container reception-content">
+<div class="reception-welcome">
+<div>
+<span>WELCOME BACK</span>
+<h2>Good Evening, Receptionist</h2>
+<p>Here is your front desk overview for today.</p>
+</div>
+<div class="reception-date">
+<span>TODAY'S DATE</span>
+<strong>12 November 2026</strong>
+</div>
+</div>
+<div class="reception-stats">
+<div class="reception-stat">
+<span>Today's Arrivals</span>
+<h2>12</h2>
+<p>Expected check-ins</p>
+</div>
+<div class="reception-stat">
+<span>Today's Departures</span>
+<h2>8</h2>
+<p>Expected check-outs</p>
+</div>
+<div class="reception-stat">
+<span>Currently Staying</span>
+<h2>75</h2>
+<p>Active guests</p>
+</div>
+<div class="reception-stat">
+<span>Pending Payments</span>
+<h2>5</h2>
+<p>Require attention</p>
+</div>
+</div>
+<section class="reception-section">
+<div class="reception-section-heading">
+<div>
+<span>GUEST ARRIVALS</span>
+<h2>Today's Check-ins</h2>
+</div>
+<span class="reception-count">12 Expected</span>
+</div>
+<div class="reception-table-wrapper">
+<table class="reception-table">
+<thead>
+<tr>
+<th>Booking ID</th>
+<th>Guest Name</th>
+<th>Room</th>
+<th>Arrival Time</th>
+<th>Payment</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#GRH101</td>
+<td>Ahmed Ali</td>
+<td>205</td>
+<td>02:00 PM</td>
+<td><span class="reception-payment paid">Paid</span></td>
+<td><span class="reception-status pending">Expected</span></td>
+<td><button aria-label="Verify guest identity and check in" class="reception-action check-in" title="Check in after verifying guest ID" type="button"></button></td>
+</tr>
+<tr>
+<td>#GRH102</td>
+<td>Sarah Omar</td>
+<td>310</td>
+<td>03:30 PM</td>
+<td><span class="reception-payment paid">Paid</span></td>
+<td><span class="reception-status pending">Expected</span></td>
+<td><button aria-label="Verify guest identity and check in" class="reception-action check-in" title="Check in after verifying guest ID" type="button"></button></td>
+</tr>
+<tr>
+<td>#GRH103</td>
+<td>Omar Khaled</td>
+<td>115</td>
+<td>05:00 PM</td>
+<td><span class="reception-payment unpaid">Pending</span></td>
+<td><span class="reception-status pending">Expected</span></td>
+<td><button aria-label="Verify guest identity and check in" class="reception-action check-in" title="Check in after verifying guest ID" type="button"></button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="reception-section">
+<div class="reception-section-heading">
+<div>
+<span>GUEST DEPARTURES</span>
+<h2>Today's Check-outs</h2>
+</div>
+<span class="reception-count">8 Expected</span>
+</div>
+<div class="reception-table-wrapper">
+<table class="reception-table">
+<thead>
+<tr>
+<th>Booking ID</th>
+<th>Guest Name</th>
+<th>Room</th>
+<th>Departure Time</th>
+<th>Payment</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#GRH090</td>
+<td>Mariam Hassan</td>
+<td>208</td>
+<td>11:00 AM</td>
+<td><span class="reception-payment paid">Paid</span></td>
+<td><span class="reception-status checked-in">Checked-in</span></td>
+<td><button aria-label="Review charges and check out" class="reception-action check-out" title="Review charges and check out" type="button"></button></td>
+</tr>
+<tr>
+<td>#GRH091</td>
+<td>Youssef Adel</td>
+<td>220</td>
+<td>12:00 PM</td>
+<td><span class="reception-payment unpaid">Pending</span></td>
+<td><span class="reception-status checked-in">Checked-in</span></td>
+<td><button aria-label="Review charges and check out" class="reception-action check-out" title="Review charges and check out" type="button"></button></td>
+</tr>
+<tr>
+<td>#GRH092</td>
+<td>Nour Samir</td>
+<td>301</td>
+<td>01:00 PM</td>
+<td><span class="reception-payment paid">Paid</span></td>
+<td><span class="reception-status checked-in">Checked-in</span></td>
+<td><button aria-label="Review charges and check out" class="reception-action check-out" title="Review charges and check out" type="button"></button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="reception-section">
+<div class="reception-section-heading">
+<div>
+<span>QUICK ACCESS</span>
+<h2>Reception Tools</h2>
+</div>
+</div>
+<div class="reception-tools-grid">
+<a class="reception-tool-card" routerLink="/booking-management">
+<span>▣</span>
+<h3>All Bookings</h3>
+<p>View and manage hotel reservations.</p>
+</a>
+<a class="reception-tool-card" routerLink="/booking-management">
+<span>↔</span>
+<h3>Guest Check-in</h3>
+<p>Access guest reservations and arrival details.</p>
+</a>
+<a class="reception-tool-card" routerLink="/booking-management">
+<span>↪</span>
+<h3>Guest Check-out</h3>
+<p>Review departures and payment information.</p>
+</a>
+<a class="reception-tool-card" routerLink="/invoice-management">
+<span>▤</span>
+<h3>Invoices</h3>
+<p>Access guest invoices and payment records.</p>
+</a>
+</div>
+</section>
+<div class="reception-back">
+<a routerLink="/admin-dashboard">← Back to Admin Dashboard</a>
+</div>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>
