@@ -1,0 +1,271 @@
+<div class="announcement">
+<p>✦ GRAND ROYAL HOTEL ADMINISTRATION ✦</p>
+</div>
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/admin-dashboard">Dashboard</a></li>
+<li><a routerLink="/room-management">Rooms</a></li>
+<li><a class="active" routerLink="/booking-management">Bookings</a></li>
+<li><a routerLink="/staff-management">Staff</a></li>
+<li><a routerLink="/service-requests-management">Services</a></li>
+</ul>
+<a class="nav-cta logout-link" routerLink="/login">LOG OUT</a>
+</nav>
+</header>
+
+
+<main class="booking-management-page">
+<!-- Hero -->
+<section class="booking-management-hero">
+<div class="container">
+<span>RESERVATION CONTROL PANEL</span>
+<h1>Booking Management</h1>
+<p>Manage reservations, monitor booking status and handle guest check-in and check-out.</p>
+</div>
+</section>
+<section class="container booking-management-content">
+<!-- Statistics -->
+<div class="booking-management-stats">
+<div class="booking-stat-card">
+<span>Total Bookings</span>
+<h2>48</h2>
+<p>All registered reservations</p>
+</div>
+<div class="booking-stat-card">
+<span>Pending</span>
+<h2>08</h2>
+<p>Awaiting confirmation</p>
+</div>
+<div class="booking-stat-card">
+<span>Confirmed</span>
+<h2>25</h2>
+<p>Confirmed reservations</p>
+</div>
+<div class="booking-stat-card">
+<span>Currently Checked In</span>
+<h2>10</h2>
+<p>Guests staying at the hotel</p>
+</div>
+<div class="booking-stat-card">
+<span>Cancelled</span>
+<h2>05</h2>
+<p>Cancelled reservations</p>
+</div>
+</div>
+<!-- Booking Table -->
+<div class="booking-management-heading">
+<div>
+<span>RESERVATION DIRECTORY</span>
+<h2>All Bookings</h2>
+</div>
+<a class="booking-add-btn" href="#add-booking">
+                    + ADD NEW BOOKING
+                </a>
+</div>
+<!-- Filters -->
+<div class="booking-filters">
+<div class="booking-filter-group">
+<label for="booking-search">Search Booking</label>
+<input id="booking-search" name="bookingSearch" placeholder="Booking ID or guest name" type="search"/>
+</div>
+<div class="booking-filter-group">
+<label for="booking-status-filter">Booking Status</label>
+<select id="booking-status-filter" name="bookingStatusFilter">
+<option value="">All Statuses</option>
+<option>Pending</option>
+<option>Confirmed</option>
+<option>Checked-in</option>
+<option>Checked-out</option>
+<option>Cancelled</option>
+</select>
+</div>
+<div class="booking-filter-group">
+<label for="booking-room-filter">Room Type</label>
+<select id="booking-room-filter" name="bookingRoomFilter">
+<option value="">All Room Types</option>
+<option>Deluxe Room</option>
+<option>Executive Suite</option>
+<option>Presidential Suite</option>
+</select>
+</div>
+</div>
+<!-- Table -->
+<div class="booking-table-wrapper">
+<table class="booking-management-table">
+<thead>
+<tr>
+<th>Booking ID</th>
+<th>Guest Name</th>
+<th>Room Type</th>
+<th>Room No.</th>
+<th>Check-in</th>
+<th>Check-out</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#BK-001</td>
+<td>John Smith</td>
+<td>Deluxe Room</td>
+<td>205</td>
+<td>Dec 15, 2026</td>
+<td>Dec 18, 2026</td>
+<td>$450</td>
+<td><span class="booking-status confirmed">Confirmed</span></td>
+<td>
+<div class="booking-table-actions">
+<a class="booking-view-btn" routerLink="/booking-details">View</a>
+<button class="booking-checkin-btn" disabled title="Sample preview only. Use the Receptionist Dashboard with live API records." type="button">Check-in</button>
+</div>
+</td>
+</tr>
+<tr>
+<td>#BK-002</td>
+<td>Sarah Wilson</td>
+<td>Executive Suite</td>
+<td>208</td>
+<td>Dec 16, 2026</td>
+<td>Dec 20, 2026</td>
+<td>$1,000</td>
+<td><span class="booking-status pending">Pending</span></td>
+<td>
+<div class="booking-table-actions">
+<a class="booking-view-btn" routerLink="/booking-details">View</a>
+<button class="booking-confirm-btn" disabled title="Bookings are confirmed only after verified payment on the server." type="button">Awaiting payment</button>
+</div>
+</td>
+</tr>
+<tr>
+<td>#BK-003</td>
+<td>Michael Brown</td>
+<td>Presidential Suite</td>
+<td>310</td>
+<td>Dec 18, 2026</td>
+<td>Dec 22, 2026</td>
+<td>$2,000</td>
+<td><span class="booking-status checked-in">Checked-in</span></td>
+<td>
+<div class="booking-table-actions">
+<a class="booking-view-btn" routerLink="/booking-details">View</a>
+<button class="booking-checkout-btn" disabled title="Sample preview only. Use the Receptionist Dashboard with live API records." type="button">Check-out</button>
+</div>
+</td>
+</tr>
+<tr>
+<td>#BK-004</td>
+<td>Emily Davis</td>
+<td>Deluxe Room</td>
+<td>115</td>
+<td>Dec 10, 2026</td>
+<td>Dec 13, 2026</td>
+<td>$450</td>
+<td><span class="booking-status checked-out">Checked-out</span></td>
+<td>
+<div class="booking-table-actions">
+<a class="booking-view-btn" routerLink="/booking-details">View</a>
+</div>
+</td>
+</tr>
+<tr>
+<td>#BK-005</td>
+<td>David Wilson</td>
+<td>Executive Suite</td>
+<td>212</td>
+<td>Dec 21, 2026</td>
+<td>Dec 24, 2026</td>
+<td>$750</td>
+<td><span class="booking-status cancelled">Cancelled</span></td>
+<td>
+<div class="booking-table-actions">
+<a class="booking-view-btn" routerLink="/booking-details">View</a>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Add Booking Form -->
+<section class="booking-add-section" id="add-booking">
+<div class="booking-add-heading">
+<span>RESERVATION REGISTRATION</span>
+<h2>Create New Booking</h2>
+<p>Enter guest and reservation information.</p>
+</div>
+<form action="#" class="booking-add-form" method="post">
+<div class="booking-form-grid">
+<div class="booking-form-group">
+<label for="guest-name">Guest Full Name</label>
+<input id="guest-name" name="guestName" placeholder="Enter guest name" required="" type="text"/>
+</div>
+<div class="booking-form-group">
+<label for="guest-email">Email Address</label>
+<input id="guest-email" name="guestEmail" placeholder="guest@example.com" required="" type="email"/>
+</div>
+<div class="booking-form-group">
+<label for="guest-phone">Phone Number</label>
+<input id="guest-phone" name="guestPhone" placeholder="Enter phone number" required="" type="tel"/>
+</div>
+<div class="booking-form-group">
+<label for="new-room-type">Room Type</label>
+<select id="new-room-type" name="newRoomType" required="">
+<option value="">Select Room Type</option>
+</select>
+</div>
+<div class="booking-form-group">
+<label for="admin-nationality">Guest Nationality</label>
+<select id="admin-nationality" name="nationalityId" required><option value="">Select Nationality</option></select>
+</div>
+<div class="booking-form-group">
+<label for="new-checkin">Check-in Date</label>
+<input id="new-checkin" name="newCheckin" required="" type="date"/>
+</div>
+<div class="booking-form-group">
+<label for="new-checkout">Check-out Date</label>
+<input id="new-checkout" name="newCheckout" required="" type="date"/>
+</div>
+<div class="booking-form-group">
+<label for="guest-adults">Adults</label>
+<input id="guest-adults" min="1" name="guestAdults" required="" type="number" value="1"/>
+</div>
+<div class="booking-form-group">
+<label for="guest-children">Children</label>
+<input id="guest-children" min="0" name="guestChildren" type="number" value="0"/>
+</div>
+<div class="booking-form-group">
+<label for="booking-payment">Payment Method</label>
+<select id="booking-payment" name="bookingPayment" required="">
+<option value="">Select Payment Method</option>
+<option value="card">Credit / Debit Card</option>
+<option value="wallet">Digital Wallet</option>
+</select>
+</div>
+</div>
+<div class="booking-form-group">
+<label for="booking-notes">Special Requests</label>
+<textarea id="booking-notes" name="bookingNotes" placeholder="Enter any special requests..." rows="4"></textarea>
+</div>
+<button class="booking-submit-btn" type="submit">
+                        CREATE BOOKING
+                    </button>
+</form>
+</section>
+<div class="booking-management-back">
+<a routerLink="/admin-dashboard">← Back to Admin Dashboard</a>
+</div>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<div class="container">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</div>
+</footer>

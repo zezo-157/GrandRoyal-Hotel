@@ -1,0 +1,93 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+ <!-- Header  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/login" queryParamsHandling="preserve">LOGIN</a>
+<a class="nav-register" routerLink="/register" queryParamsHandling="preserve">REGISTER</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+<main>
+<!-- Login Section -->
+<section class="auth-section">
+<div class="auth-container">
+<!-- Welcome Side -->
+<div class="auth-welcome">
+<p class="auth-eyebrow">WELCOME BACK</p>
+<h1>Your Royal Experience Awaits</h1>
+<p>
+                        Sign in to access your account, manage your reservations,
+                        and enjoy a seamless hotel experience.
+                    </p>
+<a class="auth-discover-link" routerLink="/rooms">
+                        DISCOVER OUR ROOMS →
+                    </a>
+</div>
+<!-- Login Form -->
+<div class="auth-form-wrapper">
+<div class="auth-form-heading">
+<p class="auth-eyebrow">MEMBER ACCESS</p>
+<h2>Sign In</h2>
+<p>Enter your account details to continue.</p>
+</div>
+<form action="#" class="auth-form" method="post">
+<div class="auth-group">
+<label for="login-email">Email Address</label>
+<input id="login-email" name="email" placeholder="Enter your email address" required="" type="email"/>
+</div>
+<div class="auth-group">
+<label for="login-password">Password</label>
+<input id="login-password" name="password" placeholder="Enter your password" required="" type="password"/>
+</div>
+<div class="auth-options">
+<label class="remember-me">
+<input name="remember" type="checkbox"/>
+<span>Remember me</span>
+</label>
+<a class="forgot-password" routerLink="/forgot-password">
+                                Forgot Password?
+                            </a>
+</div>
+<button class="auth-submit" type="submit">
+                            SIGN IN <span>→</span>
+</button>
+</form>
+<div class="auth-switch">
+<p>
+                            Don't have an account?
+                            <a routerLink="/register" queryParamsHandling="preserve">Create Account</a>
+</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+
+ <!-- Footer  -->
+
+
+<footer class="auth-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>

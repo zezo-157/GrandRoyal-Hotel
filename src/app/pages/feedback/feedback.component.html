@@ -1,0 +1,149 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+ <!-- Header  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/guest-dashboard">ACCOUNT</a>
+<a class="nav-register logout-link" routerLink="/login">LOG OUT</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+<main>
+<!-- Feedback Hero -->
+<section class="feedback-hero">
+<div class="container">
+<span class="section-subtitle">YOUR OPINION MATTERS</span>
+<h1>Share Your Experience</h1>
+<p>Help us make every stay an unforgettable experience.</p>
+</div>
+</section>
+<!-- Feedback Form -->
+<section class="feedback-page-section">
+<div class="container feedback-page-layout">
+<!-- Form -->
+<div class="feedback-form-card">
+<div class="feedback-form-heading">
+<span class="section-subtitle">GUEST REVIEW</span>
+<h2>Tell Us About Your Stay</h2>
+<p>We appreciate your honest feedback and suggestions.</p>
+</div>
+<form action="#" class="guest-feedback-form" method="post">
+<div class="feedback-form-group">
+<label for="guest-name">Full Name</label>
+<input id="guest-name" name="guestName" placeholder="Enter your full name" required="" type="text"/>
+</div>
+<div class="feedback-form-group">
+<label for="guest-email">Email Address</label>
+<input id="guest-email" name="guestEmail" placeholder="Enter your email address" required="" type="email"/>
+</div>
+<div class="feedback-form-group">
+<label for="booking-reference">Booking Reference</label>
+<input id="booking-reference" name="bookingReference" placeholder="Example: GRH-2026-003" required="" type="text"/>
+</div>
+<div class="feedback-form-group">
+<label for="feedback-category">What Would You Like to Review?</label>
+<select id="feedback-category" name="feedbackCategory" required="">
+<option value="">Select a category</option>
+<option value="room">Room &amp; Accommodation</option>
+<option value="service">Staff &amp; Customer Service</option>
+<option value="cleanliness">Cleanliness</option>
+<option value="food">Food &amp; Dining</option>
+<option value="facilities">Hotel Facilities</option>
+<option value="overall">Overall Experience</option>
+</select>
+</div>
+<div class="feedback-form-group">
+<label for="star5">Your Rating</label>
+<div class="feedback-rating">
+<input id="star5" name="rating" required="" type="radio" value="5"/>
+<label for="star5">★</label>
+<input id="star4" name="rating" type="radio" value="4"/>
+<label for="star4">★</label>
+<input id="star3" name="rating" type="radio" value="3"/>
+<label for="star3">★</label>
+<input id="star2" name="rating" type="radio" value="2"/>
+<label for="star2">★</label>
+<input id="star1" name="rating" type="radio" value="1"/>
+<label for="star1">★</label>
+</div>
+<span class="rating-hint">Select a rating from 1 to 5 stars.</span>
+</div>
+<div class="feedback-form-group">
+<label for="feedback-title">Review Title</label>
+<input id="feedback-title" name="feedbackTitle" placeholder="Give your review a title" required="" type="text"/>
+</div>
+<div class="feedback-form-group">
+<label for="feedback-message">Your Experience</label>
+<textarea id="feedback-message" name="feedbackMessage" placeholder="Tell us more about your experience..." required="" rows="6"></textarea>
+</div>
+<div class="feedback-form-actions">
+<button class="submit-feedback-btn" type="submit">
+                            SUBMIT YOUR REVIEW
+                        </button>
+<a class="cancel-feedback-btn" routerLink="/guest-dashboard">
+                            CANCEL
+                        </a>
+</div>
+</form>
+</div>
+<!-- Side Information -->
+<aside class="feedback-side-card">
+<div class="feedback-side-icon">✦</div>
+<span class="section-subtitle">GRAND ROYAL HOTEL</span>
+<h2>Your Voice Makes Us Better</h2>
+<p>
+                    Every review helps us improve our services
+                    and create better experiences for our guests.
+                </p>
+<div class="feedback-side-divider"></div>
+<div class="feedback-benefit">
+<span>01</span>
+<div>
+<h3>Share Your Experience</h3>
+<p>Tell us what you enjoyed during your stay.</p>
+</div>
+</div>
+<div class="feedback-benefit">
+<span>02</span>
+<div>
+<h3>Help Us Improve</h3>
+<p>Your suggestions help us serve you better.</p>
+</div>
+</div>
+<div class="feedback-benefit">
+<span>03</span>
+<div>
+<h3>Make a Difference</h3>
+<p>Your opinion helps future guests too.</p>
+</div>
+</div>
+</aside>
+</div>
+</section>
+<!-- Footer -->
+</main>
+
+
+<footer class="auth-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>

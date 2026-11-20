@@ -1,0 +1,130 @@
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/guest-dashboard">ACCOUNT</a>
+<a class="nav-register logout-link" routerLink="/login">LOG OUT</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+<main>
+<section class="modify-hero">
+<div class="container">
+<p>MANAGE YOUR RESERVATION</p>
+<h1>Modify Your Booking</h1>
+<span>Update your stay details at Grand Royal Hotel.</span>
+</div>
+</section>
+<section class="modify-booking-section">
+<div class="container">
+<div class="modify-booking-reference">
+<div>
+<span>BOOKING REFERENCE</span>
+<h3 id="modify-booking-reference">Loading...</h3>
+</div>
+<span class="modify-booking-status" id="modify-booking-status">
+                        Loading...
+                    </span>
+</div>
+<div class="modify-booking-layout">
+<div class="modify-form-card">
+<div class="modify-card-heading">
+<h2>Update Reservation</h2>
+<p>Change the information you want to update.</p>
+</div>
+<form class="modify-booking-form" id="modify-booking-form">
+<div class="modify-form-group">
+<label for="check-in">Check-in Date</label>
+<input id="check-in" name="checkIn" required="" type="date"/>
+</div>
+<div class="modify-form-group">
+<label for="check-out">Check-out Date</label>
+<input id="check-out" name="checkOut" required="" type="date"/>
+</div>
+<div class="modify-form-group">
+<label for="guests">Number of Guests</label>
+<select id="guests" name="guests" required="">
+<option value="1">1 Guest</option>
+<option value="2">2 Guests</option>
+<option value="3">3 Guests</option>
+<option value="4">4 Guests</option>
+</select>
+</div>
+<div class="modify-form-group full-width">
+<label for="room-type">Room Type</label>
+<select id="room-type" name="roomType" required="">
+<option value="deluxe">Deluxe Room</option>
+<option value="executive">Executive Suite</option>
+<option value="presidential">Presidential Suite</option>
+</select>
+</div>
+<div class="modify-form-group full-width">
+<label for="special-requests">Special Requests</label>
+<textarea id="special-requests" name="specialRequests" placeholder="Enter any special requests..." rows="5"></textarea>
+</div>
+<div class="modify-form-actions full-width">
+<button class="modify-submit-btn" type="submit">
+                                    UPDATE BOOKING
+                                </button>
+<a class="modify-back-btn" routerLink="/booking-details">
+                                    BACK TO BOOKING DETAILS
+                                </a>
+</div>
+</form>
+</div>
+<aside class="modify-summary-card">
+<h3>Current Reservation</h3>
+<div class="modify-summary-item">
+<span>Room Type</span>
+<strong id="summary-room">Loading...</strong>
+</div>
+<div class="modify-summary-item">
+<span>Check-in</span>
+<strong id="summary-checkin">Loading...</strong>
+</div>
+<div class="modify-summary-item">
+<span>Check-out</span>
+<strong id="summary-checkout">Loading...</strong>
+</div>
+<div class="modify-summary-item">
+<span>Guests</span>
+<strong id="summary-guests">Loading...</strong>
+</div>
+<div class="modify-summary-total">
+<span>Current Total</span>
+<h2 id="summary-total">Pending quote</h2>
+</div>
+<p>
+                            Changes may affect room availability and the final booking price.
+                            Your updated reservation will be subject to availability.
+                        </p>
+</aside>
+</div>
+<a class="modify-dashboard-link" routerLink="/booking-history">
+                    ← Back to Booking History
+                </a>
+</div>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<div class="container">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</div>
+</footer>

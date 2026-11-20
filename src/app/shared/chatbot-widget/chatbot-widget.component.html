@@ -1,0 +1,50 @@
+<button
+  class="chatbot-launcher"
+  type="button"
+  (click)="toggle()"
+  [attr.aria-expanded]="isOpen"
+  aria-controls="grand-royal-chat-panel"
+  aria-label="Toggle Grand Royal Hotel assistant">
+  <span aria-hidden="true">✦</span>
+  <span class="chatbot-launcher-label">Ask us</span>
+</button>
+
+<section
+  *ngIf="isOpen"
+  id="grand-royal-chat-panel"
+  class="chatbot-panel"
+  role="dialog"
+  aria-label="Grand Royal Hotel assistant">
+  <header class="chatbot-header">
+    <div>
+      <span class="chatbot-eyebrow">GRAND ROYAL HOTEL</span>
+      <h2>Guest Assistant</h2>
+      <p>Rooms, bookings and hotel services</p>
+    </div>
+    <button class="chatbot-close" type="button" (click)="toggle()" aria-label="Close assistant">×</button>
+  </header>
+
+  <div class="chatbot-messages" aria-live="polite" aria-relevant="additions text">
+    <article *ngFor="let message of messages" class="chatbot-message" [class.user-message]="message.role === 'user'">
+      <span class="chatbot-sender">{{ message.role === 'user' ? 'YOU' : 'ASSISTANT' }}</span>
+      <p>{{ message.text }}</p>
+    </article>
+    <p *ngIf="isSending" class="chatbot-typing">Assistant is responding…</p>
+  </div>
+
+  <form class="chatbot-compose" (ngSubmit)="sendMessage()">
+    <label class="visually-hidden" for="grand-royal-chat-input">Your message</label>
+    <input
+      id="grand-royal-chat-input"
+      name="message"
+      type="text"
+      [(ngModel)]="messageText"
+      placeholder="Type your question…"
+      autocomplete="off"
+      maxlength="1000"
+      [disabled]="isSending"
+      required />
+    <button type="submit" [disabled]="isSending || !messageText.trim()">Send</button>
+  </form>
+  <p class="chatbot-disclaimer">Live answers require the hotel API connection.</p>
+</section>

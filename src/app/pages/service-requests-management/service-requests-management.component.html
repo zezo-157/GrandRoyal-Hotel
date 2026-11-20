@@ -1,0 +1,192 @@
+<div class="announcement">
+<p><span>✦</span> GRAND ROYAL HOTEL - ADMINISTRATION <span>✦</span></p>
+</div>
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/admin-dashboard">Dashboard</a></li>
+<li><a routerLink="/room-management">Rooms</a></li>
+<li><a routerLink="/booking-management">Bookings</a></li>
+<li><a routerLink="/staff-management">Staff</a></li>
+<li><a class="active" routerLink="/service-requests-management">Services</a></li>
+</ul>
+<a class="nav-cta logout-link" routerLink="/login">LOG OUT</a>
+</nav>
+</header>
+
+
+<main class="service-admin-page">
+<section class="service-admin-hero">
+<div class="container">
+<span>HOTEL OPERATIONS</span>
+<h1>Service &amp; Maintenance</h1>
+<p>Manage guest service requests and maintenance issues.</p>
+</div>
+</section>
+<section class="service-admin-content container">
+<div class="service-admin-stats">
+<div class="service-admin-stat">
+<span>Total Requests</span>
+<h2>48</h2>
+</div>
+<div class="service-admin-stat">
+<span>Pending</span>
+<h2>12</h2>
+</div>
+<div class="service-admin-stat">
+<span>In Progress</span>
+<h2>18</h2>
+</div>
+<div class="service-admin-stat">
+<span>Completed</span>
+<h2>18</h2>
+</div>
+</div>
+<section class="service-admin-section">
+<div class="service-admin-heading">
+<div>
+<span>GUEST SERVICES</span>
+<h2>Service Requests</h2>
+</div>
+</div>
+<div class="service-admin-filters">
+<input aria-label="Search service requests" id="service-search" name="serviceSearch" placeholder="Search by guest or request ID" type="search"/>
+<select aria-label="Filter by service type" id="service-type-filter" name="serviceTypeFilter">
+<option value="">All Service Types</option>
+<option>Room Service</option>
+<option>Housekeeping</option>
+<option>Laundry</option>
+<option>Concierge</option>
+</select>
+<select aria-label="Filter by request status" id="service-status-filter" name="serviceStatusFilter">
+<option value="">All Statuses</option>
+<option>Pending</option>
+<option>In Progress</option>
+<option>Completed</option>
+</select>
+</div>
+<div class="service-admin-table-wrapper">
+<table class="service-admin-table">
+<thead>
+<tr>
+<th>Request ID</th>
+<th>Guest</th>
+<th>Room</th>
+<th>Service</th>
+<th>Request Date</th>
+<th>Assigned Staff</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#SR101</td>
+<td>Ahmed Ali</td>
+<td>205</td>
+<td>Room Service</td>
+<td>12 Nov 2026</td>
+<td>Mohamed Samy</td>
+<td><span class="service-status pending">Pending</span></td>
+<td><button class="service-action-btn" type="button">View</button></td>
+</tr>
+<tr>
+<td>#SR102</td>
+<td>Sarah Omar</td>
+<td>310</td>
+<td>Housekeeping</td>
+<td>12 Nov 2026</td>
+<td>Hassan Adel</td>
+<td><span class="service-status progress">In Progress</span></td>
+<td><button class="service-action-btn" type="button">View</button></td>
+</tr>
+<tr>
+<td>#SR103</td>
+<td>Omar Khaled</td>
+<td>115</td>
+<td>Laundry</td>
+<td>11 Nov 2026</td>
+<td>Not Assigned</td>
+<td><span class="service-status pending">Pending</span></td>
+<td><button class="service-action-btn" type="button">View</button></td>
+</tr>
+<tr>
+<td>#SR104</td>
+<td>Mariam Hassan</td>
+<td>208</td>
+<td>Concierge</td>
+<td>10 Nov 2026</td>
+<td>Ali Mostafa</td>
+<td><span class="service-status completed">Completed</span></td>
+<td><button class="service-action-btn" type="button">View</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="service-admin-section maintenance-section">
+<div class="service-admin-heading">
+<div>
+<span>FACILITY OPERATIONS</span>
+<h2>Maintenance Issues</h2>
+</div>
+</div>
+<div class="maintenance-grid">
+<div class="maintenance-card">
+<div class="maintenance-card-top">
+<span class="maintenance-id">#MT201</span>
+<span class="service-status pending">Pending</span>
+</div>
+<h3>Air Conditioning Issue</h3>
+<p>Room 205 - Deluxe Room</p>
+<p>Guest reported that the air conditioner is not cooling properly.</p>
+<div class="maintenance-meta">
+<span>Priority: High</span>
+<span>Not Assigned</span>
+</div>
+<button class="service-action-btn" type="button">View Issue</button>
+</div>
+<div class="maintenance-card">
+<div class="maintenance-card-top">
+<span class="maintenance-id">#MT202</span>
+<span class="service-status progress">In Progress</span>
+</div>
+<h3>Bathroom Plumbing</h3>
+<p>Room 310 - Executive Suite</p>
+<p>Water leakage reported near the bathroom sink.</p>
+<div class="maintenance-meta">
+<span>Priority: Medium</span>
+<span>Ahmed Mostafa</span>
+</div>
+<button class="service-action-btn" type="button">View Issue</button>
+</div>
+<div class="maintenance-card">
+<div class="maintenance-card-top">
+<span class="maintenance-id">#MT203</span>
+<span class="service-status completed">Completed</span>
+</div>
+<h3>Lighting Repair</h3>
+<p>Room 115 - Deluxe Room</p>
+<p>Bedroom ceiling light has been successfully repaired.</p>
+<div class="maintenance-meta">
+<span>Priority: Low</span>
+<span>Mohamed Samy</span>
+</div>
+<button class="service-action-btn" type="button">View Issue</button>
+</div>
+</div>
+</section>
+<div class="service-admin-back">
+<a routerLink="/admin-dashboard">← Back to Admin Dashboard</a>
+</div>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>

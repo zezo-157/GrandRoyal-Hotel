@@ -1,0 +1,194 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+ <!-- Header  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/guest-dashboard">ACCOUNT</a>
+<a class="nav-register logout-link" routerLink="/login">LOG OUT</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+<main>
+<!-- Page Hero -->
+<section class="booking-details-hero">
+<div class="container">
+<p class="booking-details-eyebrow">YOUR STAY AT GRAND ROYAL</p>
+<p id="payment-result-message" aria-live="polite" class="booking-payment-result"></p>
+<h1>Booking Details</h1>
+<p>Review your reservation information and manage your stay.</p>
+</div>
+</section>
+<!-- Booking Details -->
+<section class="booking-details-section">
+<div class="container">
+<!-- Booking Header -->
+<div class="booking-reference">
+<div>
+<span>BOOKING REFERENCE</span>
+<h2 id="booking-reference">#GRH-2026-001</h2>
+</div>
+<span class="booking-confirmed">Confirmed</span>
+</div>
+<div class="booking-details-layout">
+<!-- Main Information -->
+<div class="booking-details-main">
+<!-- Room Information -->
+<div class="booking-info-card">
+<div class="booking-card-heading">
+<h3>Room Information</h3>
+<span>01</span>
+</div>
+<div class="booking-room-info">
+<div class="booking-room-image">
+<img alt="Deluxe Room" id="room-image" src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&amp;fit=crop&amp;w=900&amp;q=80"/>
+</div>
+<div class="booking-room-text">
+<p class="booking-room-category">GRAND ROYAL HOTEL</p>
+<h2 id="room-name">Deluxe Room</h2>
+<p id="room-description">Elegant comfort with a beautiful city view.</p>
+<span id="room-features">2 Guests · King Bed · Free Wi-Fi</span>
+</div>
+</div>
+</div>
+<!-- Stay Information -->
+<div class="booking-info-card">
+<div class="booking-card-heading">
+<h3>Stay Information</h3>
+<span>02</span>
+</div>
+<div class="stay-information-grid">
+<div class="stay-info-item">
+<span>CHECK-IN</span>
+<h4 id="check-in-date">December 15, 2026</h4>
+<p>From 02:00 PM</p>
+</div>
+<div class="stay-info-item">
+<span>CHECK-OUT</span>
+<h4 id="check-out-date">December 18, 2026</h4>
+<p>Until 12:00 PM</p>
+</div>
+<div class="stay-info-item">
+<span>GUESTS</span>
+<h4 id="guest-count">2 Adults</h4>
+</div>
+<div class="stay-info-item">
+<span>DURATION</span>
+<h4 id="stay-duration">3 Nights</h4>
+</div>
+</div>
+</div>
+<!-- Guest Information -->
+<div class="booking-info-card">
+<div class="booking-card-heading">
+<h3>Guest Information</h3>
+<span>03</span>
+</div>
+<div class="booking-guest-grid">
+<div class="booking-guest-item">
+<span>FULL NAME</span>
+<p>John Smith</p>
+</div>
+<div class="booking-guest-item">
+<span>EMAIL ADDRESS</span>
+<p>john@example.com</p>
+</div>
+<div class="booking-guest-item">
+<span>PHONE NUMBER</span>
+<p>+20 100 000 0000</p>
+</div>
+<div class="booking-guest-item">
+<span>NATIONALITY</span>
+<p>Egyptian</p>
+</div>
+</div>
+</div>
+<!-- Payment Information -->
+<div class="booking-info-card">
+<div class="booking-card-heading">
+<h3>Payment Information</h3>
+<span>04</span>
+</div>
+<div class="booking-payment-row">
+<span>Payment Method</span>
+<strong>Credit Card</strong>
+</div>
+<div class="booking-payment-row">
+<span>Payment Status</span>
+<strong class="payment-paid">Paid</strong>
+</div>
+<div class="booking-payment-row">
+<span>Transaction Reference</span>
+<strong>#PAY-2026-001</strong>
+</div>
+</div>
+</div>
+<!-- Booking Summary -->
+<aside class="booking-summary-card">
+<h3>Price Summary</h3>
+<div class="booking-price-row">
+<span>Room Price / Night</span>
+<span id="room-price">$150</span>
+</div>
+<div class="booking-price-row">
+<span>Number of Nights</span>
+<span id="number-of-nights">3</span>
+</div>
+<div class="booking-price-row">
+<span>Subtotal</span>
+<span id="subtotal">$450</span>
+</div>
+<div class="booking-price-row discount-row">
+<span>Discount</span>
+<span id="discount">-$50</span>
+</div>
+<div class="booking-price-total">
+<span>Total Amount</span>
+<h2 id="total-amount">$400</h2>
+</div>
+<div class="booking-actions">
+<a class="booking-modify-btn" routerLink="/modify-booking">
+                         MODIFY BOOKING
+                          </a>
+<a class="booking-cancel-btn" routerLink="/cancel-booking">
+                         CANCEL BOOKING
+                            </a>
+</div>
+<p class="booking-policy-note">
+                        Cancellation and refund eligibility depend on the hotel's cancellation policy.
+                    </p>
+</aside>
+</div>
+<a class="back-dashboard-link" routerLink="/guest-dashboard">
+                ← Back to Dashboard
+            </a>
+</div>
+</section>
+<!-- Footer -->
+</main>
+
+
+<footer class="site-footer">
+<div class="container">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</div>
+</footer>

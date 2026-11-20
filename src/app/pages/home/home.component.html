@@ -1,0 +1,124 @@
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a class="active" routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/login">LOGIN</a>
+<a class="nav-register" routerLink="/register">REGISTER</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+<main>
+<section class="home-hero">
+<div class="hero-content container">
+<p class="eyebrow">EXPERIENCE THE ART OF LUXURY</p>
+<h1>A WORLD OF<br/>ELEGANCE<br/>AND COMFORT</h1>
+<p class="hero-description">
+                    Discover an exceptional hotel experience where luxury meets unforgettable moments.
+                </p>
+<a class="outline-button" routerLink="/rooms">EXPLORE OUR ROOMS</a>
+</div>
+</section>
+<section class="booking-strip">
+<div class="container">
+<h2>RESERVE YOUR STAY</h2>
+<form action="#" class="booking-form" data-future-dates="" method="get">
+<div class="form-field">
+<label for="checkin">Check In</label>
+<input id="checkin" name="checkin" type="date"/>
+</div>
+<div class="form-field">
+<label for="checkout">Check Out</label>
+<input id="checkout" name="checkout" type="date"/>
+</div>
+<div class="form-field">
+<label for="guests">Guests</label>
+<select id="guests" name="guests">
+<option value="1">1 Guest</option>
+<option selected="" value="2">2 Guests</option>
+<option value="3">3 Guests</option>
+<option value="4">4 Guests</option>
+</select>
+</div>
+<button class="gold-button" type="submit">CHECK AVAILABILITY</button>
+</form>
+</div>
+</section>
+<section class="intro-section section-space container">
+<p class="eyebrow">DISCOVER GRAND ROYAL</p>
+<h2>MORE THAN A STAY,<br/>IT'S AN EXPERIENCE.</h2>
+<p class="section-copy">
+                At Grand Royal Hotel, every detail is designed to make your stay special. From elegant rooms to exceptional hospitality, we create moments worth remembering.
+            </p>
+<a class="text-link" routerLink="/about">
+                DISCOVER OUR STORY <span>→</span>
+</a>
+</section>
+<section class="rooms-preview section-space">
+<div class="container">
+<p class="eyebrow">ACCOMMODATION</p>
+<h2>OUR ROOMS &amp; SUITES</h2>
+<div class="room-grid">
+<!-- Deluxe Room -->
+<article class="room-card">
+<div aria-label="Elegant deluxe hotel room" class="room-image room-image-one" role="img"></div>
+<div class="room-card-content">
+<h3>Deluxe Room</h3>
+<p>Elegant comfort for a relaxing stay.</p>
+<a class="text-link" routerLink="/room-details">
+                                VIEW DETAILS <span>→</span>
+</a>
+</div>
+</article>
+<!-- Executive Suite -->
+<article class="room-card">
+<div aria-label="Luxury executive hotel suite" class="room-image room-image-two" role="img"></div>
+<div class="room-card-content">
+<h3>Executive Suite</h3>
+<p>More space, more comfort, more luxury.</p>
+<a class="text-link" routerLink="/executive-details">
+                                VIEW DETAILS <span>→</span>
+</a>
+</div>
+</article>
+<!-- Royal Presidential Suite -->
+<article class="room-card">
+<div aria-label="Presidential hotel suite" class="room-image room-image-three" role="img"></div>
+<div class="room-card-content">
+<h3>Royal Presidential Suite</h3>
+<p>The ultimate expression of luxury.</p>
+<a class="text-link" routerLink="/presidential-details">
+                                VIEW DETAILS <span>→</span>
+</a>
+</div>
+</article>
+</div>
+<a class="outline-button rooms-button" routerLink="/rooms">
+                    VIEW ALL ROOMS
+                </a>
+</div>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<h2>GRAND ROYAL HOTEL</h2>
+<p>Luxury. Comfort. Excellence.</p>
+<p class="copyright">
+            © 2026 Grand Royal Hotel. All Rights Reserved.
+        </p>
+</footer>

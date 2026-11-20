@@ -1,0 +1,171 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+ <!-- Header  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/guest-dashboard">ACCOUNT</a>
+<a class="nav-register logout-link" routerLink="/login">LOG OUT</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+<main>
+<!-- Hero -->
+<section class="my-requests-hero">
+<div class="container">
+<p>GUEST ACCOUNT</p>
+<h1>My Service Requests</h1>
+<span>Track and manage all your hotel service requests.</span>
+</div>
+</section>
+<!-- Requests Dashboard -->
+<section class="my-requests-section">
+<div class="container">
+<!-- Page Heading -->
+<div class="requests-heading">
+<div>
+<p>YOUR REQUEST HISTORY</p>
+<h2>Service Request Overview</h2>
+</div>
+<a class="new-request-btn" routerLink="/hotel-services">
+                    + NEW REQUEST
+                </a>
+</div>
+<!-- Statistics -->
+<div class="request-stats-grid">
+<div class="request-stat-card">
+<span>Total Requests</span>
+<h3>05</h3>
+</div>
+<div class="request-stat-card">
+<span>Pending</span>
+<h3>02</h3>
+</div>
+<div class="request-stat-card">
+<span>In Progress</span>
+<h3>01</h3>
+</div>
+<div class="request-stat-card">
+<span>Completed</span>
+<h3>02</h3>
+</div>
+</div>
+<!-- Requests Table -->
+<div class="requests-table-wrapper">
+<div class="requests-table-heading">
+<h3>All Service Requests</h3>
+<p>Review the status of your submitted requests.</p>
+</div>
+<div class="requests-table-scroll">
+<table class="requests-table">
+<thead>
+<tr>
+<th>Request ID</th>
+<th>Service</th>
+<th>Room</th>
+<th>Request Date</th>
+<th>Preferred Time</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#SR-001</td>
+<td>Housekeeping</td>
+<td>205</td>
+<td>Nov 12, 2026</td>
+<td>10:00 AM</td>
+<td>
+<span class="request-status pending">
+                                        Pending
+                                    </span>
+</td>
+</tr>
+<tr>
+<td>#SR-002</td>
+<td>Room Service</td>
+<td>205</td>
+<td>Nov 11, 2026</td>
+<td>08:00 PM</td>
+<td>
+<span class="request-status progress">
+                                        In Progress
+                                    </span>
+</td>
+</tr>
+<tr>
+<td>#SR-003</td>
+<td>Laundry Service</td>
+<td>205</td>
+<td>Nov 10, 2026</td>
+<td>02:00 PM</td>
+<td>
+<span class="request-status completed">
+                                        Completed
+                                    </span>
+</td>
+</tr>
+<tr>
+<td>#SR-004</td>
+<td>Maintenance</td>
+<td>205</td>
+<td>Nov 09, 2026</td>
+<td>11:00 AM</td>
+<td>
+<span class="request-status pending">
+                                        Pending
+                                    </span>
+</td>
+</tr>
+<tr>
+<td>#SR-005</td>
+<td>Special Request</td>
+<td>205</td>
+<td>Nov 08, 2026</td>
+<td>05:00 PM</td>
+<td>
+<span class="request-status completed">
+                                        Completed
+                                    </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Back to Dashboard -->
+<div class="requests-back">
+<a routerLink="/guest-dashboard">
+                    ← BACK TO MY DASHBOARD
+                </a>
+</div>
+</div>
+</section>
+<!-- Footer -->
+</main>
+
+
+<footer class="site-footer">
+<div class="container">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</div>
+</footer>

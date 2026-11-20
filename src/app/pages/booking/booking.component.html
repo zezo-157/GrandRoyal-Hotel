@@ -1,0 +1,208 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+ <!-- Header  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/login">LOGIN</a>
+<a class="nav-register" routerLink="/register">REGISTER</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+<main>
+<!-- Booking Hero -->
+<section class="booking-hero">
+<div class="booking-hero-content">
+<p class="booking-eyebrow">YOUR LUXURY ESCAPE STARTS HERE</p>
+<h1>Reserve Your Stay</h1>
+<p>
+                    Create unforgettable memories with an exceptional stay
+                    at Grand Royal Hotel.
+                </p>
+</div>
+</section>
+<!-- Booking Section -->
+<section class="booking-section">
+<div class="container">
+<div class="booking-intro">
+<p class="booking-eyebrow">BOOKING REQUEST</p>
+<h2>Plan Your Perfect Stay</h2>
+<p>
+                        Complete the information below to request your reservation.
+                    </p>
+</div>
+<div class="booking-layout">
+<!-- Booking Form -->
+<div class="booking-form-wrapper">
+<form action="#" class="booking-form" data-future-dates="" method="post">
+<!-- Step 1 -->
+<div class="booking-form-section">
+<div class="booking-section-heading">
+<span>01</span>
+<div>
+<h3>Stay Information</h3>
+<p>Choose your dates and room preferences.</p>
+</div>
+</div>
+<div class="booking-form-grid">
+<div class="booking-group">
+<label for="check-in">Check-in Date</label>
+<input id="check-in" name="checkIn" required="" type="date"/>
+</div>
+<div class="booking-group">
+<label for="check-out">Check-out Date</label>
+<input id="check-out" name="checkOut" required="" type="date"/>
+</div>
+<div class="booking-group">
+<label for="guests">Number of Guests</label>
+<select id="guests" name="guests" required="">
+<option disabled="" selected="" value="">
+                                                Select guests
+                                            </option>
+<option value="1">1 Guest</option>
+<option value="2">2 Guests</option>
+<option value="3">3 Guests</option>
+<option value="4">4 Guests</option>
+</select>
+</div>
+<div class="booking-group">
+<label for="room-type">Room Type</label>
+<select id="room-type" name="roomType" required="">
+<option disabled="" selected="" value="">
+                                                Select room type
+                                            </option>
+</select>
+<p id="availability-message" aria-live="polite" class="booking-note"></p>
+</div>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="booking-form-section">
+<div class="booking-section-heading">
+<span>02</span>
+<div>
+<h3>Personal Information</h3>
+<p>Tell us how we can contact you.</p>
+</div>
+</div>
+<div class="booking-form-grid">
+<div class="booking-group">
+<label for="guest-name">Full Name</label>
+<input id="guest-name" name="fullName" placeholder="Enter your full name" required="" type="text"/>
+</div>
+<div class="booking-group">
+<label for="guest-email">Email Address</label>
+<input id="guest-email" name="email" placeholder="Enter your email" required="" type="email"/>
+</div>
+<div class="booking-group">
+<label for="guest-phone">Phone Number</label>
+<input id="guest-phone" name="phone" placeholder="Enter your phone number" required="" type="tel"/>
+</div>
+<div class="booking-group">
+<label for="nationality">Nationality</label>
+<select id="nationality" name="nationality" required>
+<option value="">Select your nationality</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="booking-form-section">
+<div class="booking-section-heading">
+<span>03</span>
+<div>
+<h3>Additional Requests</h3>
+<p>Anything else we should know?</p>
+</div>
+</div>
+<div class="booking-form-grid">
+<div class="booking-group">
+<label for="discount-code">Discount Code (optional)</label>
+<input id="discount-code" name="discountCode" placeholder="Enter discount code" type="text"/>
+</div>
+<div class="booking-group">
+<label for="payment-method">Payment Method</label>
+<select id="payment-method" name="paymentMethod" required>
+<option value="">Select payment method</option>
+<option value="card">Credit / Debit Card</option>
+<option value="wallet">Digital Wallet</option>
+</select>
+</div>
+</div>
+<div class="booking-group">
+<label for="special-requests">
+                                        Special Requests
+                                    </label>
+<textarea id="special-requests" name="specialRequests" placeholder="Write your special requests here..." rows="5"></textarea>
+</div>
+</div>
+<!-- Submit -->
+<button class="booking-submit" type="submit">
+                                SUBMIT BOOKING REQUEST <span>→</span>
+</button>
+<p class="booking-note">
+                                Your reservation request will be processed
+                                by our hotel team.
+                            </p>
+</form>
+</div>
+<!-- Booking Information -->
+<aside class="booking-sidebar">
+<div class="booking-sidebar-image">
+<img alt="Luxury hotel room" src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&amp;fit=crop&amp;w=900&amp;q=85"/>
+</div>
+<div class="booking-sidebar-content">
+<p class="booking-eyebrow">GRAND ROYAL EXPERIENCE</p>
+<h3>Your Stay, Your Way</h3>
+<p>
+                                Enjoy exceptional hospitality, elegant rooms,
+                                and personalized services designed around you.
+                            </p>
+<div class="booking-benefit">
+<span>✓</span>
+<p>Elegant luxury accommodation</p>
+</div>
+<div class="booking-benefit">
+<span>✓</span>
+<p>Personalized guest services</p>
+</div>
+<div class="booking-benefit">
+<span>✓</span>
+<p>Comfort and exceptional hospitality</p>
+</div>
+<a class="booking-sidebar-link" routerLink="/rooms">
+                                EXPLORE OUR ROOMS →
+                            </a>
+</div>
+</aside>
+</div>
+</div>
+</section>
+</main>
+
+
+ <!-- Footer  -->
+
+
+<footer class="booking-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>

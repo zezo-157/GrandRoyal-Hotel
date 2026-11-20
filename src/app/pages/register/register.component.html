@@ -1,0 +1,108 @@
+<!-- Announcement  -->
+
+
+<div class="announcement">
+<p><span>✦</span> WELCOME TO GRAND ROYAL HOTEL <span>✦</span></p>
+</div>
+
+
+ <!-- Navigation  -->
+
+
+<header class="site-header">
+<nav aria-label="Main navigation" class="navbar container">
+<a class="brand" routerLink="/">GRAND ROYAL</a>
+<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+<ul class="nav-links" id="nav-links">
+<li><a routerLink="/">Home</a></li>
+<li><a routerLink="/about">About</a></li>
+<li><a routerLink="/rooms">Rooms &amp; Suites</a></li>
+<li><a routerLink="/contact">Contact</a></li>
+</ul>
+<div class="nav-auth">
+<a class="nav-login" routerLink="/login" queryParamsHandling="preserve">LOGIN</a>
+<a class="nav-register" routerLink="/register" queryParamsHandling="preserve">REGISTER</a>
+</div>
+<a class="nav-cta" routerLink="/booking">BOOK YOUR STAY</a>
+</nav>
+</header>
+
+
+ <!-- Register Section  -->
+
+
+<main class="auth-section register-section">
+<div class="auth-container">
+<!-- Welcome Side -->
+<div class="auth-welcome register-welcome">
+<span class="auth-eyebrow">BECOME A MEMBER</span>
+<h1>Join The Grand Royal Experience</h1>
+<p>
+                    Create your account and enjoy a more personal
+                    hotel experience, manage your reservations,
+                    and discover exclusive offers.
+                </p>
+<a class="auth-discover-link" routerLink="/rooms">
+                    Explore Our Rooms →
+                </a>
+</div>
+<!-- Register Form -->
+<div class="auth-form-wrapper">
+<div class="auth-form-heading">
+<span class="auth-eyebrow">GET STARTED</span>
+<h2>Create Account</h2>
+<p>Fill in your details to create your account.</p>
+</div>
+<form action="#" class="auth-form" method="post">
+<div class="auth-group">
+<label for="fullName">Full Name</label>
+<input id="fullName" name="fullName" placeholder="Enter your full name" required="" type="text"/>
+</div>
+<div class="auth-group">
+<label for="registerEmail">Email Address</label>
+<input id="registerEmail" name="email" placeholder="Enter your email" required="" type="email"/>
+</div>
+<div class="auth-group">
+<label for="phone">Phone Number</label>
+<input id="phone" name="phone" placeholder="Enter your phone number" required="" type="tel"/>
+</div>
+<div class="auth-group">
+<label for="nationalityId">Nationality</label>
+<select id="nationalityId" name="nationalityId" required>
+<option value="">Select your nationality</option>
+</select>
+</div>
+<div class="auth-group">
+<label for="registerPassword">Password</label>
+<input id="registerPassword" name="password" placeholder="Create a password" required="" type="password"/>
+</div>
+<div class="auth-group">
+<label for="confirmPassword">Confirm Password</label>
+<input id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required="" type="password"/>
+</div>
+<label class="remember-me terms-agreement">
+<input name="acceptTerms" required="" type="checkbox"/>
+<span>
+                            I agree to the
+                            <a href="#">Terms &amp; Conditions</a>
+</span>
+</label>
+<button class="auth-submit" type="submit">
+                        CREATE ACCOUNT
+                    </button>
+</form>
+<p class="auth-switch">
+                    Already have an account?
+                    <a routerLink="/login" queryParamsHandling="preserve">Sign In</a>
+</p>
+</div>
+</div>
+</main>
+
+
+ <!-- Footer  -->
+
+
+<footer class="auth-footer">
+<p>© 2026 Grand Royal Hotel. All Rights Reserved.</p>
+</footer>
