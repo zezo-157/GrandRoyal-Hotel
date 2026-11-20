@@ -3,6 +3,7 @@ import { BookingDemoStore } from '../core/services/booking-demo.store';
 import { AuthSessionService } from '../core/services/auth-session.service';
 import { HotelApiService } from '../core/services/hotel-api.service';
 import { Router } from '@angular/router';
+import { homeForRoles } from '../core/auth/role-home';
 import { Booking, Invoice, IssueStatus, RequestStatus } from '../core/models/hotel-api.contract';
 
 type BookingRecord = {
@@ -131,7 +132,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
         next: (response) => {
           this.authSession.setSession(response.data);
           const returnUrl = this.router.parseUrl(this.router.url).queryParams['returnUrl'];
-          void this.router.navigateByUrl(typeof returnUrl === 'string' && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.includes('\\') ? returnUrl : '/guest-dashboard');
+          void this.router.navigateByUrl(typeof returnUrl === 'string' && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.includes('\\') ? returnUrl : homeForRoles(response.data.user.roles));
         },
         error: () => window.alert('Sign in failed. Check your details or confirm that the hotel API is running.')
       });
@@ -150,7 +151,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
         next: (response) => {
           this.authSession.setSession(response.data);
           const returnUrl = this.router.parseUrl(this.router.url).queryParams['returnUrl'];
-          void this.router.navigateByUrl(typeof returnUrl === 'string' && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.includes('\\') ? returnUrl : '/guest-dashboard');
+          void this.router.navigateByUrl(typeof returnUrl === 'string' && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.includes('\\') ? returnUrl : homeForRoles(response.data.user.roles));
         },
         error: () => window.alert('Account creation failed. Confirm that the hotel API is running and that the details are valid.')
       });
@@ -589,15 +590,6 @@ export abstract class PageBase implements OnInit, AfterViewInit {
   handlePageClick(event: MouseEvent): void {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const logoutLink = target.closest<HTMLAnchorElement>('.logout-link');
-    if (logoutLink) {
-      event.preventDefault();
-      this.hotelApi.logout().subscribe({
-        next: () => { this.authSession.clearLocalSession(); void this.router.navigateByUrl('/login'); },
-        error: () => { this.authSession.clearLocalSession(); window.alert('The local session was cleared, but the server could not confirm logout. Retry when the connection is restored so the refresh cookie can be revoked.'); void this.router.navigateByUrl('/login'); }
-      });
-      return;
-    }
     const invoiceLookup = target.closest<HTMLButtonElement>('.invoice-create-btn');
     const invoiceView = target.closest<HTMLButtonElement>('.invoice-view-btn[data-booking-reference]');
     if (invoiceLookup || invoiceView) {
@@ -857,19 +849,6 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const reference = detailsLink.dataset['bookingReference'];
       if (reference) this.bookingStore.setSelectedReference(reference);
     }
-    const button = target.closest<HTMLButtonElement>('.nav-toggle');
-    if (!button) return;
-    const navbar = button.closest('.navbar');
-    const open = navbar?.classList.toggle('nav-open') ?? false;
-    button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  }
-
-  @HostListener('document:keydown.escape')
-  closeMobileMenu(): void {
-    const navbar = document.querySelector('.navbar');
-    navbar?.classList.remove('nav-open');
-    navbar?.querySelector('.nav-toggle')?.setAttribute('aria-expanded', 'false');
   }
 
 
