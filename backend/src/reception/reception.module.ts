@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { PaymentsModule } from '../payments/payments.module';
+import { HousekeepingModule } from '../housekeeping/housekeeping.module';
 import { ReceptionController } from './reception.controller';
 import { ReceptionService } from './reception.service';
 
-@Module({ imports: [PaymentsModule], controllers: [ReceptionController], providers: [ReceptionService] })
+@Module({ imports: [HousekeepingModule], controllers: [ReceptionController], providers: [ReceptionService] })
 export class ReceptionModule {}

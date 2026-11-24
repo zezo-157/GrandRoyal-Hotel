@@ -8,7 +8,7 @@ import { toBookingDto } from '../bookings/booking.mapper';
 import { today } from '../common/dates';
 import { Booking, CleaningTask, Guest, Invoice, Nationality, Room, Staff } from '../database/entities';
 import { BookingStatus, RoomStatus, Role, TaskStatus } from '../database/enums';
-import { RefundsService } from '../payments/refunds.service';
+import { HousekeepingService } from '../housekeeping/housekeeping.service';
 import { CheckInDto } from './reception.dto';
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -18,7 +18,7 @@ export class ReceptionService {
   constructor(
     @InjectDataSource() private readonly ds: DataSource,
     private readonly cfg: ConfigService<AppConfig, true>,
-    private readonly refunds: RefundsService,
+    private readonly housekeeping: HousekeepingService,
   ) {}
 
   private get currency() { return this.cfg.get('currency', { infer: true }); }
@@ -80,21 +80,10 @@ export class ReceptionService {
       await tx.getRepository(Booking).update(id, { bookingStatus: BookingStatus.CheckedOut });
       await tx.getRepository(Room).update(b.roomId, { status: RoomStatus.Cleaning });
       const inv = await tx.getRepository(Invoice).save(tx.getRepository(Invoice).create({ bookingId: id, ...this.amounts(b) }));
-      await this.autoAssignCleaning(tx, b.roomId);
+      await this.housekeeping.autoAssign(tx, b.roomId);
       return inv;
     });
     return { booking: await this.full(id), invoice: { ...invoice, currency: this.currency } };
-  }
-
-  /** The room needs cleaning: give it to the housekeeper with the fewest open tasks (none available = left for the manager). */
-  private async autoAssignCleaning(tx: EntityManager, roomId: number) {
-    const rows = await tx.query(
-      `SELECT s.staff_id FROM staff s
-       LEFT JOIN cleaning_task t ON t.staff_id = s.staff_id AND t.status <> 'Completed'
-       WHERE s.role = $1 AND s.employment_status = 'Active'
-       GROUP BY s.staff_id ORDER BY COUNT(t.task_id), s.staff_id LIMIT 1`, [Role.Housekeeping]);
-    if (!rows.length) return;
-    await tx.getRepository(CleaningTask).save(tx.getRepository(CleaningTask).create({ roomId, staffId: rows[0].staff_id, scheduledAt: new Date(), completedAt: null, status: TaskStatus.Pending }));
   }
 
   // ---------- invoices ----------

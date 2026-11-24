@@ -45,6 +45,12 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - `GET /invoices/by-booking/:bookingId` (owner or staff), `GET /admin/invoices`.
 - Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:reception`.
 
+## Housekeeping & maintenance (done)
+- Cleaning: `GET /housekeeping/tasks/me`, `POST /housekeeping/tasks` (Admin/Receptionist assign), `POST /housekeeping/tasks/:id/complete {inspectionPassed}`. Passed = room `Available` (unless it is under repair); failed = the room stays `Cleaning` and the same person gets a new task.
+- Maintenance: `POST /maintenance/issues` (any staff; priority Low/Medium/High; room goes to `Maintenance`, unless a guest is in it), `GET /maintenance/issues/me`, `GET /admin/maintenance/issues` (Admin/Maintenance), `PATCH /maintenance/issues/:id`.
+- Issue flow: Open -> Assigned -> InProgress -> Resolved -> Closed (no going back). When the last open issue on a room is Resolved, the room goes to `Cleaning` and a cleaning task is auto-assigned.
+- Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:staffops`.
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.

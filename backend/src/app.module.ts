@@ -11,6 +11,8 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { BookingsModule } from './bookings/bookings.module';
 import { DiscountsModule } from './discounts/discounts.module';
 import { ReceptionModule } from './reception/reception.module';
+import { HousekeepingModule } from './housekeeping/housekeeping.module';
+import { MaintenanceModule } from './maintenance/maintenance.module';
 import { PaymentsModule } from './payments/payments.module';
 import { AuthModule } from './auth/auth.module';
 import { ContactModule } from './contact/contact.module';
@@ -42,6 +44,8 @@ import { HealthController } from './health.controller';
     BookingsModule,
     PaymentsModule,
     ReceptionModule,
+    HousekeepingModule,
+    MaintenanceModule,
   ],
   controllers: [HealthController],
   providers: [DbConstraintsService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
