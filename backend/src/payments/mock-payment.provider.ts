@@ -29,6 +29,10 @@ export class MockPaymentProvider implements PaymentProvider {
     return { checkoutUrl: `${base}/payments/mock-checkout/${payment.paymentId}?${q}`, reference: `mock_${payment.paymentId}` };
   }
 
+  async refund(payment: Payment, _amount: number) {
+    return { reference: `mock_refund_${payment.paymentId}_${Date.now()}`, status: 'Succeeded' as const };
+  }
+
   async verify(payment: Payment) {
     if (payment.status === PaymentStatus.Authorized || payment.status === PaymentStatus.Paid) return 'paid' as const;
     if (payment.status === PaymentStatus.Failed) return 'failed' as const;

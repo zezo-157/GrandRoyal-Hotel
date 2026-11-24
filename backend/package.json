@@ -9,7 +9,8 @@
     "seed": "nest build && node dist/database/seed.js",
     "test:auth": "node scripts/auth-smoke.mjs",
     "test:catalog": "node scripts/catalog-smoke.mjs",
-    "test:booking": "node scripts/booking-smoke.mjs"
+    "test:booking": "node scripts/booking-smoke.mjs",
+    "test:changes": "node scripts/booking-changes-smoke.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.11",

@@ -18,3 +18,15 @@ export class CreateBookingDto {
   @IsOptional() @IsString() @MaxLength(80) discountCode?: string;
   @IsOptional() @IsString() @MaxLength(1000) specialRequests?: string;
 }
+
+export class ModifyBookingDto {
+  @IsString() @Matches(DAY, { message: 'checkInDate must be YYYY-MM-DD' }) checkInDate!: string;
+  @IsString() @Matches(DAY, { message: 'checkOutDate must be YYYY-MM-DD' }) checkOutDate!: string;
+  @Type(() => Number) @IsInt() @Min(1) @Max(10) guestsCount!: number;
+  @IsOptional() @IsInt() @Min(1) roomId?: number;
+}
+
+export class CancelBookingDto {
+  @IsString() @MinLength(2) @MaxLength(200) reason!: string;
+  @IsOptional() @IsString() @MaxLength(1000) additionalDetails?: string;
+}

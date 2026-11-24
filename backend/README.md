@@ -31,6 +31,13 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - An unpaid `Pending` booking releases its room after `PENDING_HOLD_MINUTES` (default 30); checked every minute.
 - Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:booking` (takes ~1.5 min because it waits for the expiry job).
 
+## Cancel, modify, refunds (done)
+- `GET /bookings/:id/cancellation-quote`, `POST /bookings/:id/cancel`, `PATCH /bookings/:id`, `GET /refunds/:id`.
+- Policy: an unpaid booking cancels free. A paid one cancels free until 2 days before check-in; later, the first night is charged. The refund = what was paid - fee (refunds are issued through the payment provider; the mock one succeeds instantly).
+- Modify: an unpaid booking can change dates/room/guests (re-priced, new checkout link). A paid booking can change to the same or a cheaper stay (the difference is refunded). A more expensive change is refused (422) - cancel and rebook.
+- If a guest pays at the gateway after the hold already expired, the payment is refunded automatically.
+- Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:changes`.
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.

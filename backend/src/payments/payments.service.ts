@@ -7,6 +7,7 @@ import { Principal } from '../auth/auth.types';
 import { Booking, Payment } from '../database/entities';
 import { BookingStatus, PaymentStatus, Role } from '../database/enums';
 import { PAYMENT_PROVIDER, PaymentProvider } from './payment-provider';
+import { RefundsService } from './refunds.service';
 
 const isStaff = (u: Principal) => u.role === Role.Admin || u.role === Role.Receptionist;
 export const METHODS = ['card', 'wallet'] as const;
@@ -17,6 +18,7 @@ export class PaymentsService {
     @InjectDataSource() private readonly ds: DataSource,
     @Inject(PAYMENT_PROVIDER) private readonly provider: PaymentProvider,
     private readonly cfg: ConfigService<AppConfig, true>,
+    private readonly refunds: RefundsService,
   ) {}
 
   private view(p: Payment) { return { ...p, currency: this.cfg.get('currency', { infer: true }) }; }
@@ -67,15 +69,21 @@ export class PaymentsService {
       if (p.status !== PaymentStatus.Failed) await this.ds.getRepository(Payment).update(p.paymentId, { status: PaymentStatus.Failed });
       return { payment: this.view({ ...p, status: PaymentStatus.Failed }) };
     }
-    return this.ds.transaction(async tx => {
+    const result = await this.ds.transaction(async tx => {
       const booking = await tx.getRepository(Booking).createQueryBuilder('b').setLock('pessimistic_write')
         .where('b.booking_id = :id', { id: p.bookingId }).getOne();
-      if (booking!.bookingStatus === BookingStatus.Cancelled)
-        // Rare race (the hold expired while the guest was paying). Money is kept as "Authorized" so it can be refunded in the refund step.
-        throw new ConflictException({ code: 'BOOKING_EXPIRED', message: 'This booking expired before payment completed. You will be refunded.' });
+      if (booking!.bookingStatus === BookingStatus.Cancelled) {
+        // Rare race (the hold expired while the guest was paying): money is returned automatically.
+        await tx.getRepository(Payment).update(p.paymentId, { status: PaymentStatus.Paid });
+        await this.refunds.issue(tx, p.bookingId, p.amount);
+        return { expired: true as const };
+      }
       await tx.getRepository(Payment).update(p.paymentId, { status: PaymentStatus.Paid });
       if (booking!.bookingStatus === BookingStatus.Pending) await tx.getRepository(Booking).update(p.bookingId, { bookingStatus: BookingStatus.Confirmed });
-      return { payment: this.view({ ...p, status: PaymentStatus.Paid }) };
+      return { expired: false as const };
     });
+    if (result.expired)
+      throw new ConflictException({ code: 'BOOKING_EXPIRED', message: 'This booking expired before payment completed. Your payment has been refunded automatically.' });
+    return { payment: this.view({ ...p, status: PaymentStatus.Paid }) };
   }
 }

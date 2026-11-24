@@ -1,18 +1,21 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { AppConfig } from '../app.config';
 import { Principal } from '../auth/auth.types';
-import { assertValidStay, nightsBetween } from '../common/dates';
-import { Booking, Guest, Nationality, Room } from '../database/entities';
-import { BookingStatus, Role, RoomStatus } from '../database/enums';
+import { assertValidStay, nightsBetween, today } from '../common/dates';
+import { Booking, Guest, HotelPolicy, Nationality, Payment, Room } from '../database/entities';
+import { BookingStatus, PaymentStatus, Role, RoomStatus } from '../database/enums';
+import { PaymentsService } from '../payments/payments.service';
+import { RefundsService } from '../payments/refunds.service';
 import { DiscountsService } from '../discounts/discounts.service';
 import { toBookingDto, idFromReference } from './booking.mapper';
-import { CreateBookingDto } from './bookings.dto';
+import { CancelBookingDto, CreateBookingDto, ModifyBookingDto } from './bookings.dto';
 
+const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 const isStaff = (u: Principal) => u.role === Role.Admin || u.role === Role.Receptionist;
 
 @Injectable()
@@ -23,6 +26,8 @@ export class BookingsService {
     @InjectRepository(Guest) private readonly guests: Repository<Guest>,
     private readonly discounts: DiscountsService,
     private readonly cfg: ConfigService<AppConfig, true>,
+    private readonly refunds: RefundsService,
+    private readonly payments: PaymentsService,
   ) {}
 
   get currency(): string { return this.cfg.get('currency', { infer: true }); }
@@ -108,5 +113,92 @@ export class BookingsService {
   async all() {
     const list = await this.bookings.find({ relations: { payments: true }, order: { bookingId: 'DESC' }, take: 500 });
     return list.map(b => this.dto(b));
+  }
+
+  // ---------- cancellation ----------
+  /** Policy: Pending = free. Confirmed = free until 2 days before check-in, after that the first night is charged. */
+  private feeFor(b: Booking, tz: string): number {
+    if (b.bookingStatus === BookingStatus.Pending) return 0;
+    if (nightsBetween(today(tz), b.checkInDate) >= 2) return 0;
+    return round2(Math.min(b.priceAtBooking / nightsBetween(b.checkInDate, b.checkOutDate), b.priceAtBooking));
+  }
+
+  private async lockOwned(m: EntityManager, user: Principal, id: number, lock = true): Promise<Booking> {
+    const qb = m.getRepository(Booking).createQueryBuilder('b').where('b.booking_id = :id', { id });
+    if (lock) qb.setLock('pessimistic_write', undefined, ['b']); // only valid inside a transaction
+    const b = await qb.getOne();
+    if (!b || (!isStaff(user) && !(user.type === 'guest' && b.guestId === user.subjectId)))
+      throw new NotFoundException({ code: 'NOT_FOUND', message: 'Booking not found.' });
+    return b;
+  }
+
+  async cancellationQuote(user: Principal, id: number) {
+    const b = await this.lockOwned(this.ds.manager, user, id, false);
+    const tz = this.cfg.get('hotelTimezone', { infer: true });
+    const policy = await this.ds.getRepository(HotelPolicy).findOne({ where: { policyType: 'Cancellation', isActive: true } });
+    const policyText = policy?.policyText ?? 'Free cancellation up to 48 hours before check-in. Later cancellations are charged one night.';
+    const canCancel = b.bookingStatus === BookingStatus.Pending || b.bookingStatus === BookingStatus.Confirmed;
+    if (!canCancel) return { bookingId: id, canCancel: false, cancellationFee: 0, refundAmount: 0, currency: this.currency, policyText: `A ${b.bookingStatus} booking cannot be cancelled. ${policyText}` };
+    const { net } = await this.refunds.netPaid(this.ds.manager, id);
+    const fee = Math.min(this.feeFor(b, tz), net);
+    return { bookingId: id, canCancel, cancellationFee: round2(fee), refundAmount: round2(Math.max(0, net - fee)), currency: this.currency, policyText };
+  }
+
+  async cancel(user: Principal, id: number, body: CancelBookingDto) {
+    const tz = this.cfg.get('hotelTimezone', { infer: true });
+    const refund = await this.ds.transaction(async tx => {
+      const b = await this.lockOwned(tx, user, id);
+      if (b.bookingStatus !== BookingStatus.Pending && b.bookingStatus !== BookingStatus.Confirmed)
+        throw new ConflictException({ code: 'BOOKING_NOT_CANCELLABLE', message: `A ${b.bookingStatus} booking cannot be cancelled.` });
+      const { net } = await this.refunds.netPaid(tx, id);
+      const fee = Math.min(this.feeFor(b, tz), net);
+      const reason = [body.reason.trim(), body.additionalDetails?.trim()].filter(Boolean).join(' — ');
+      await tx.getRepository(Booking).update(id, { bookingStatus: BookingStatus.Cancelled, cancellationReason: reason });
+      await tx.getRepository(Payment).update({ bookingId: id, status: PaymentStatus.Pending }, { status: PaymentStatus.Failed });
+      return (await this.refunds.issue(tx, id, net - fee))[0];
+    });
+    return { booking: this.dto(await this.load(id)), ...(refund ? { refund: { ...refund, currency: this.currency } } : {}) };
+  }
+
+  // ---------- modification ----------
+  async modify(user: Principal, id: number, body: ModifyBookingDto) {
+    const tz = this.cfg.get('hotelTimezone', { infer: true });
+    assertValidStay(body.checkInDate, body.checkOutDate, tz);
+    const nights = nightsBetween(body.checkInDate, body.checkOutDate);
+    const wasPending = await this.ds.transaction(async tx => {
+      const b = await this.lockOwned(tx, user, id);
+      if (b.bookingStatus !== BookingStatus.Pending && b.bookingStatus !== BookingStatus.Confirmed)
+        throw new ConflictException({ code: 'BOOKING_NOT_MODIFIABLE', message: `A ${b.bookingStatus} booking cannot be modified.` });
+      const room = await tx.getRepository(Room).findOne({ where: { roomId: body.roomId ?? b.roomId } });
+      if (!room || !room.isActive || room.status === RoomStatus.Maintenance)
+        throw new UnprocessableEntityException({ code: 'ROOM_UNAVAILABLE', message: 'This room is not available.' });
+      if (body.guestsCount > room.roomType.capacity)
+        throw new UnprocessableEntityException({ code: 'CAPACITY_EXCEEDED', message: `This room fits at most ${room.roomType.capacity} guests.` });
+
+      // Re-price. Keep the discount only if its code is still valid for the new dates.
+      const subtotal = room.roomType.basePrice * nights;
+      let price = subtotal; let discountId: number | null = null;
+      if (b.discountId) {
+        const code = (await tx.query('SELECT code FROM discount WHERE discount_id=$1', [b.discountId]))[0]?.code as string | undefined;
+        const d = code ? await this.discounts.check(code, subtotal, body.checkInDate) : null;
+        if (d?.valid) { price = d.finalAmount; discountId = d.discount!.discountId; }
+      }
+      const { net } = await this.refunds.netPaid(tx, id);
+      const pending = b.bookingStatus === BookingStatus.Pending;
+      if (!pending && price > net)
+        throw new UnprocessableEntityException({ code: 'PRICE_INCREASE_NOT_SUPPORTED', message: 'This change costs more than you paid. Cancel and book again, or ask the front desk.' });
+
+      // The database rejects the UPDATE if the room is taken for the new dates (409 ROOM_UNAVAILABLE).
+      await tx.getRepository(Booking).update(id, { roomId: room.roomId, checkInDate: body.checkInDate, checkOutDate: body.checkOutDate, guestsCount: body.guestsCount, priceAtBooking: price, discountId });
+      if (pending) await tx.getRepository(Payment).update({ bookingId: id, status: PaymentStatus.Pending }, { status: PaymentStatus.Failed }); // old amount is void
+      else if (net > price) await this.refunds.issue(tx, id, net - price);
+      return pending;
+    });
+    const dto = this.dto(await this.load(id));
+    if (!wasPending) return { booking: dto, paymentRequired: false };
+    // Unpaid booking: open a fresh payment for the new amount.
+    const returnUrl = `${this.cfg.get('frontendOrigin', { infer: true })}/booking-details?bookingReference=${encodeURIComponent(dto.bookingReference)}`;
+    const pay = await this.payments.create(user, { bookingId: id, method: 'card', returnUrl });
+    return { booking: this.dto(await this.load(id)), paymentRequired: true, paymentCheckoutUrl: pay.checkoutUrl };
   }
 }

@@ -1,8 +1,8 @@
-import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { CurrentUser, Roles } from '../auth/decorators';
 import { Principal } from '../auth/auth.types';
 import { Role } from '../database/enums';
-import { CreateBookingDto } from './bookings.dto';
+import { CancelBookingDto, CreateBookingDto, ModifyBookingDto } from './bookings.dto';
 import { BookingsService } from './bookings.service';
 
 @Controller()
@@ -22,6 +22,15 @@ export class BookingsController {
 
   @Get('bookings/:id')
   one(@CurrentUser() u: Principal, @Param('id', ParseIntPipe) id: number) { return this.svc.getVisible(u, id); }
+
+  @Roles(Role.Guest, Role.Admin, Role.Receptionist) @Patch('bookings/:id')
+  modify(@CurrentUser() u: Principal, @Param('id', ParseIntPipe) id: number, @Body() dto: ModifyBookingDto) { return this.svc.modify(u, id, dto); }
+
+  @Roles(Role.Guest, Role.Admin, Role.Receptionist) @Get('bookings/:id/cancellation-quote')
+  quote(@CurrentUser() u: Principal, @Param('id', ParseIntPipe) id: number) { return this.svc.cancellationQuote(u, id); }
+
+  @Roles(Role.Guest, Role.Admin, Role.Receptionist) @Post('bookings/:id/cancel') @HttpCode(200)
+  cancel(@CurrentUser() u: Principal, @Param('id', ParseIntPipe) id: number, @Body() dto: CancelBookingDto) { return this.svc.cancel(u, id, dto); }
 
   @Roles(Role.Admin, Role.Receptionist) @Get('admin/bookings')
   all() { return this.svc.all(); }

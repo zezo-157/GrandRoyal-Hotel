@@ -116,6 +116,8 @@ export class Booking {
   @CreateDateColumn(when) createdAt!: Date;
   /** Not in the ERD: the guest's notes from the booking form. */
   @Column({ type: 'text', nullable: true }) specialRequests!: string | null;
+  /** Not in the ERD: why the guest cancelled (shown to staff). */
+  @Column({ type: 'text', nullable: true }) cancellationReason!: string | null;
   @ManyToOne(() => Guest, { eager: true }) @JoinColumn({ name: 'guest_id' }) guest!: Relation<Guest>;
   @ManyToOne(() => Room, { eager: true }) @JoinColumn({ name: 'room_id' }) room!: Relation<Room>;
   @ManyToOne(() => Discount, { nullable: true }) @JoinColumn({ name: 'discount_id' }) discount!: Relation<Discount> | null;
