@@ -51,6 +51,13 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - Issue flow: Open -> Assigned -> InProgress -> Resolved -> Closed (no going back). When the last open issue on a room is Resolved, the room goes to `Cleaning` and a cleaning task is auto-assigned.
 - Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:staffops`.
 
+## Guest services & feedback (done)
+- Service requests: `POST /service-requests` (guest, for their own Confirmed/CheckedIn stay; types room-service, housekeeping, laundry, maintenance, special-request, concierge; max 10 open per stay), `GET /service-requests/me`, `GET /service-requests/assigned-to-me` (staff), `GET /admin/service-requests` (Admin/Receptionist), `PATCH /service-requests/:id`.
+- Update rules: Admin/Receptionist assign and set any status (including Cancelled). The assigned staff member can only move their own request forward (InProgress, Completed). Completed/Cancelled are final.
+- Feedback: `POST /feedback` - only the guest of a CheckedOut stay, one review per stay (rating 1-5). Extra: `GET /admin/feedback`.
+- Limits: guests can send 10 requests/reviews per minute (`WRITE_RATE_LIMIT`).
+- Check it: API running with `AUTH_RATE_LIMIT=1000 WRITE_RATE_LIMIT=1000`, then `npm run test:services`.
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.

@@ -12,7 +12,8 @@
     "test:booking": "node scripts/booking-smoke.mjs",
     "test:changes": "node scripts/booking-changes-smoke.mjs",
     "test:reception": "node scripts/reception-smoke.mjs",
-    "test:staffops": "node scripts/staff-ops-smoke.mjs"
+    "test:staffops": "node scripts/staff-ops-smoke.mjs",
+    "test:services": "node scripts/guest-services-smoke.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.11",
