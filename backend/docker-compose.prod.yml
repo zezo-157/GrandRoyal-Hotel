@@ -1,0 +1,25 @@
+# Production-style stack:  cp .env.example .env  (fill real secrets)  then  docker compose -f docker-compose.prod.yml up -d --build
+# First admin:  docker compose -f docker-compose.prod.yml run --rm -e ADMIN_EMAIL=you@hotel.com -e ADMIN_PASSWORD='a-long-password' api node dist/database/create-admin.js
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hotel
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_DB: hotel
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U hotel"], interval: 5s, retries: 10 }
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://hotel:${DB_PASSWORD}@db:5432/hotel
+      DB_SYNC: "false"
+      NODE_ENV: production
+      TRUST_PROXY: "true"
+    ports: ["3000:3000"]
+volumes:
+  pgdata:

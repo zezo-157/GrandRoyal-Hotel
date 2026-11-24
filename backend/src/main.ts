@@ -12,6 +12,9 @@ import { ResponseInterceptor } from './common/response.interceptor';
 async function bootstrap() {
   assertSafeConfig(config());
   const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();
+  // Behind nginx / a load balancer: use the real client IP for rate limiting.
+  if (process.env.TRUST_PROXY === 'true') app.getHttpAdapter().getInstance().set('trust proxy', 1);
   const cfg = app.get<ConfigService<AppConfig, true>>(ConfigService);
 
   app.setGlobalPrefix('api');

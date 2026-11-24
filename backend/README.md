@@ -73,6 +73,14 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - Email goes out through SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`). With no `SMTP_HOST` (dev) the link is printed in the API log; production refuses to start without it.
 - Check it: API running with `AUTH_RATE_LIMIT=1000` and its log in `/tmp/api.log`, then `npm run test:reset`.
 
+## Production (done, except a real payment gateway)
+- Schema: with `DB_SYNC=false` the API applies migration files from `src/database/migrations` on start (`InitialSchema` = the whole schema). Change an entity -> add a new migration file; never use `DB_SYNC=true` in production.
+- Docker: `Dockerfile` (small image, non-root, health check on `/api/health`) and `docker-compose.prod.yml` (db + api). Steps: copy `.env.example` to `.env`, set real secrets, then `docker compose -f docker-compose.prod.yml up -d --build`.
+- First admin: `npm run create-admin` (or the `docker compose run` line at the top of the compose file) with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Demo accounts from `npm run seed` are for development only.
+- `TRUST_PROXY=true` when behind nginx/Caddy so rate limits use the real client IP. The API shuts down gracefully.
+- The API refuses to start in production with demo secrets, no HTTPS cookies, no SMTP, `DB_SYNC=true`, or `PAYMENT_PROVIDER=mock`.
+- Still needed before real money: a real `PaymentProvider` (implement `createCheckout`, `verify`, `refund` in `src/payments/payment-provider.ts`; Paymob/Stripe/etc. need the owner's merchant keys).
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.

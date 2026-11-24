@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -36,6 +37,9 @@ import { HealthController } from './health.controller';
         entities: ALL_ENTITIES,
         namingStrategy: new SnakeNamingStrategy(),
         synchronize: cfg.get('dbSync', { infer: true }),
+        // Production (DB_SYNC=false): schema changes come only from migration files, applied on start.
+        migrations: [join(__dirname, 'database', 'migrations', '*.js')],
+        migrationsRun: !cfg.get('dbSync', { infer: true }),
       }),
     }),
     ScheduleModule.forRoot(),
