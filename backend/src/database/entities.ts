@@ -118,6 +118,8 @@ export class Booking {
   @Column({ type: 'text', nullable: true }) specialRequests!: string | null;
   /** Not in the ERD: why the guest cancelled (shown to staff). */
   @Column({ type: 'text', nullable: true }) cancellationReason!: string | null;
+  /** Not in the ERD: ID/passport reference noted at check-in. select:false = never sent to guests or listings. */
+  @Column({ type: 'varchar', length: 80, nullable: true, select: false }) idDocumentReference!: string | null;
   @ManyToOne(() => Guest, { eager: true }) @JoinColumn({ name: 'guest_id' }) guest!: Relation<Guest>;
   @ManyToOne(() => Room, { eager: true }) @JoinColumn({ name: 'room_id' }) room!: Relation<Room>;
   @ManyToOne(() => Discount, { nullable: true }) @JoinColumn({ name: 'discount_id' }) discount!: Relation<Discount> | null;

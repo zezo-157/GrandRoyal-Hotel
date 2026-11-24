@@ -10,6 +10,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BookingsModule } from './bookings/bookings.module';
 import { DiscountsModule } from './discounts/discounts.module';
+import { ReceptionModule } from './reception/reception.module';
 import { PaymentsModule } from './payments/payments.module';
 import { AuthModule } from './auth/auth.module';
 import { ContactModule } from './contact/contact.module';
@@ -40,6 +41,7 @@ import { HealthController } from './health.controller';
     DiscountsModule,
     BookingsModule,
     PaymentsModule,
+    ReceptionModule,
   ],
   controllers: [HealthController],
   providers: [DbConstraintsService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

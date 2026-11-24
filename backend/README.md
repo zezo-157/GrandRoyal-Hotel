@@ -38,6 +38,13 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - If a guest pays at the gateway after the hold already expired, the payment is refunded automatically.
 - Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:changes`.
 
+## Reception: check-in, check-out, invoices (done)
+- `POST /reception/bookings/:id/check-in` (Receptionist/Admin): booking must be paid (`Confirmed`), today must be within the stay, and the room must be ready (not Occupied / Cleaning / Maintenance). Saves the ID document reference (never returned by any endpoint) and the guest's verified nationality; room becomes `Occupied`.
+- `GET /reception/bookings/:id/checkout-preview`, `POST /reception/bookings/:id/check-out`: creates the one invoice, room becomes `Cleaning`, and a cleaning task is auto-assigned to the housekeeper with the fewest open tasks.
+- Prices include 14% tax: invoice total = what the guest paid; subtotal/tax are the split of it.
+- `GET /invoices/by-booking/:bookingId` (owner or staff), `GET /admin/invoices`.
+- Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:reception`.
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.
