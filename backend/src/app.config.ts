@@ -10,6 +10,22 @@ export const config = () => ({
   cookieSecure: process.env.COOKIE_SECURE === 'true',
   currency: process.env.CURRENCY ?? 'EGP',
   hotelTimezone: process.env.HOTEL_TIMEZONE ?? 'Africa/Cairo',
+  publicApiUrl: process.env.PUBLIC_API_URL ?? `http://localhost:${process.env.PORT ?? 3000}/api`,
+  paymentProvider: process.env.PAYMENT_PROVIDER ?? 'mock',
+  paymentSigningSecret: process.env.PAYMENT_SIGNING_SECRET ?? 'dev-only-payment-signing-secret-change-me',
+  pendingHoldMinutes: Number(process.env.PENDING_HOLD_MINUTES ?? 30),
   taxRate: Number(process.env.TAX_RATE ?? 0.14),
 });
 export type AppConfig = ReturnType<typeof config>;
+
+/** Refuses to start in production with unsafe defaults (demo secrets, insecure cookies, fake payments). */
+export function assertSafeConfig(c: AppConfig): void {
+  if (process.env.NODE_ENV !== 'production') return;
+  const problems: string[] = [];
+  if (c.jwtAccessSecret.startsWith('dev-only') || c.jwtAccessSecret.length < 32) problems.push('JWT_ACCESS_SECRET must be a random string of 32+ characters');
+  if (c.paymentSigningSecret.startsWith('dev-only')) problems.push('PAYMENT_SIGNING_SECRET must be set');
+  if (!c.cookieSecure) problems.push('COOKIE_SECURE must be true (HTTPS)');
+  if (c.dbSync) problems.push('DB_SYNC must be false (use migrations)');
+  if (c.paymentProvider === 'mock') problems.push('PAYMENT_PROVIDER=mock is for testing only');
+  if (problems.length) throw new Error('Unsafe production configuration:\n - ' + problems.join('\n - '));
+}

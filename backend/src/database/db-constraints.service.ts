@@ -19,6 +19,8 @@ export class DbConstraintsService implements OnApplicationBootstrap {
     await this.addConstraint('feedback_rating_ok', 'feedback', 'CHECK (rating BETWEEN 1 AND 5)');
     await this.addConstraint('room_type_capacity_ok', 'room_type', 'CHECK (capacity > 0)');
     await this.addConstraint('discount_dates_ok', 'discount', 'CHECK (valid_to >= valid_from)');
+    // At most ONE open payment attempt per booking (prevents double charging when the button is clicked twice).
+    await this.db.query(`CREATE UNIQUE INDEX IF NOT EXISTS payment_one_open_per_booking ON payment (booking_id) WHERE status IN ('Pending','Authorized')`);
   }
 
   private async addConstraint(name: string, table: string, definition: string): Promise<void> {

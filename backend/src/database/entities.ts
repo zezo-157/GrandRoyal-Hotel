@@ -112,6 +112,10 @@ export class Booking {
   @Column() guestsCount!: number;
   @Column(money) priceAtBooking!: number;
   @Column({ type: 'int', nullable: true }) discountId!: number | null;
+  /** Not in the ERD: used to release unpaid (Pending) bookings after a while. */
+  @CreateDateColumn(when) createdAt!: Date;
+  /** Not in the ERD: the guest's notes from the booking form. */
+  @Column({ type: 'text', nullable: true }) specialRequests!: string | null;
   @ManyToOne(() => Guest, { eager: true }) @JoinColumn({ name: 'guest_id' }) guest!: Relation<Guest>;
   @ManyToOne(() => Room, { eager: true }) @JoinColumn({ name: 'room_id' }) room!: Relation<Room>;
   @ManyToOne(() => Discount, { nullable: true }) @JoinColumn({ name: 'discount_id' }) discount!: Relation<Discount> | null;

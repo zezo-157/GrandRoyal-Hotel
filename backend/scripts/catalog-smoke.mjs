@@ -14,7 +14,7 @@ const avail = (a, b, g = 2, extra = '') => get(`/rooms/availability?checkInDate=
 const ids = r => (r.json?.data ?? []).map(x => x.roomId);
 
 const db = new Client({ connectionString: DB }); await db.connect();
-await db.query("DELETE FROM booking WHERE price_at_booking = 1"); // leftovers from a previous run of this test
+await db.query('DELETE FROM payment'); await db.query('DELETE FROM booking'); // clean slate (other test scripts leave bookings behind)
 
 // ---- plain lists (no login needed)
 let r = await get('/rooms');

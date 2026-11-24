@@ -23,6 +23,14 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - Availability = active room, not in Maintenance, big enough, no overlapping Pending/Confirmed/CheckedIn booking. The database itself also refuses overlapping bookings.
 - Check it: `npm run test:catalog` (API running, seeded DB).
 
+## Bookings, discounts, payments (done)
+- `POST /bookings` (guest, or Admin/Receptionist for a walk-in guest), `GET /bookings/me`, `GET /bookings/:id`, `GET /bookings/by-reference/:ref`, `GET /admin/bookings`.
+- The price is always computed on the server (nights x room price - discount). Two people cannot take the same room: the database itself rejects overlapping dates (409 `ROOM_UNAVAILABLE`).
+- `POST /discounts/validate`, `POST /payments`, `POST /payments/:id/verify`. A booking becomes `Confirmed` only after the payment is verified.
+- Payments use a provider interface. `PAYMENT_PROVIDER=mock` (default) shows a fake checkout page with Pay/Fail buttons; the server refuses to start in production with it. Add a real gateway by implementing `PaymentProvider`.
+- An unpaid `Pending` booking releases its room after `PENDING_HOLD_MINUTES` (default 30); checked every minute.
+- Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:booking` (takes ~1.5 min because it waits for the expiry job).
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.

@@ -7,6 +7,10 @@ import { ALL_ENTITIES } from './database/entities';
 import { DbConstraintsService } from './database/db-constraints.service';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ScheduleModule } from '@nestjs/schedule';
+import { BookingsModule } from './bookings/bookings.module';
+import { DiscountsModule } from './discounts/discounts.module';
+import { PaymentsModule } from './payments/payments.module';
 import { AuthModule } from './auth/auth.module';
 import { ContactModule } from './contact/contact.module';
 import { LookupsModule } from './lookups/lookups.module';
@@ -28,10 +32,14 @@ import { HealthController } from './health.controller';
         synchronize: cfg.get('dbSync', { infer: true }),
       }),
     }),
+    ScheduleModule.forRoot(),
     AuthModule,
     RoomsModule,
     LookupsModule,
     ContactModule,
+    DiscountsModule,
+    BookingsModule,
+    PaymentsModule,
   ],
   controllers: [HealthController],
   providers: [DbConstraintsService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
