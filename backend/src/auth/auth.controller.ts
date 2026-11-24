@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import { Request, Response, CookieOptions } from 'express';
 import { AppConfig } from '../app.config';
-import { ForgotPasswordDto, LoginDto, RegisterDto } from './auth.dto';
+import { ChangePasswordDto, ForgotPasswordDto, LoginDto, RegisterDto } from './auth.dto';
 import { AuthService, SessionWithRefresh } from './auth.service';
 import { Principal } from './auth.types';
 import { CurrentUser, Public } from './decorators';
@@ -42,6 +42,13 @@ export class AuthController {
   @Public() @Throttle(STRICT) @Post('forgot-password') @HttpCode(202)
   async forgotPassword(@Body() dto: ForgotPasswordDto): Promise<void> {
     await this.auth.forgotPassword(dto);
+  }
+
+  /** Extra (not in the contract). The browser keeps working (new refresh cookie is not issued); other devices are logged out. */
+  @Throttle(STRICT) @Post('change-password') @HttpCode(204)
+  async changePassword(@CurrentUser() user: Principal, @Body() dto: ChangePasswordDto, @Res({ passthrough: true }) res: Response): Promise<void> {
+    await this.auth.changePassword(user, dto);
+    res.clearCookie(COOKIE_NAME, this.cookieOptions()); // this device must log in again too (its refresh token was revoked)
   }
 
   /** Extra (not in the contract): who am I? Handy for debugging and future pages. */

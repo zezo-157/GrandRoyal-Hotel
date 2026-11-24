@@ -58,6 +58,15 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - Limits: guests can send 10 requests/reviews per minute (`WRITE_RATE_LIMIT`).
 - Check it: API running with `AUTH_RATE_LIMIT=1000 WRITE_RATE_LIMIT=1000`, then `npm run test:services`.
 
+## Admin (done)
+- Rooms (Admin): `GET/POST /admin/rooms`, `PATCH /admin/rooms/:id`, `DELETE /admin/rooms/:id` (204, soft: room is deactivated and hidden from the public list). A room with current/upcoming bookings cannot change type or be deactivated (`ROOM_HAS_BOOKINGS`); `Occupied` is only set by check-in.
+- Prices: `PATCH /admin/room-types/:id/price` (existing bookings keep the price they were made at).
+- Staff: `GET /admin/staff` (Admin/Receptionist/Maintenance), `POST /admin/staff` (Admin; returns a one-time `temporaryPassword`), `PATCH /admin/staff/:id`, extra `POST /admin/staff/:id/reset-password`. Deactivating or changing a role ends that person's sessions. An admin cannot demote themselves and the last admin cannot be removed.
+- Policies: `GET/POST /admin/policies`, `PATCH /admin/policies/:id` (inactive ones are hidden from the public `/policies`).
+- Reports: `GET /admin/reports?from&to&reportType=occupancy|revenue|bookings|operations` (max 366 days). Every report returns the full `summary` (revenue net of refunds, average occupancy, booking count, cleaning completion rate) plus daily `rows` (bookings: one row per booking).
+- Extras: `GET /admin/contact-messages` (Admin/Receptionist), `POST /auth/change-password` (any logged-in user; ends all their sessions).
+- Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:admin`.
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.

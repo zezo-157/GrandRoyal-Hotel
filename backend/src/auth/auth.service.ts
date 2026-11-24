@@ -6,7 +6,7 @@ import { Repository } from 'typeorm';
 import { AppConfig } from '../app.config';
 import { Guest, Nationality, Staff } from '../database/entities';
 import { Role } from '../database/enums';
-import { ForgotPasswordDto, LoginDto, RegisterDto } from './auth.dto';
+import { ChangePasswordDto, ForgotPasswordDto, LoginDto, RegisterDto } from './auth.dto';
 import { AuthSession, Principal } from './auth.types';
 import { TokenService } from './token.service';
 
@@ -66,6 +66,19 @@ export class AuthService {
   async forgotPassword(dto: ForgotPasswordDto): Promise<void> {
     const account = await this.findAccount(dto.email);
     if (account) this.logger.log(`Password reset requested for ${account.principal.type} #${account.principal.subjectId} (email delivery not configured yet)`);
+  }
+
+  /** Needs the current password (a stolen access token alone cannot take over the account). Logs out all other devices. */
+  async changePassword(p: Principal, dto: ChangePasswordDto): Promise<void> {
+    const account = await this.findAccount(p.email);
+    const ok = await bcrypt.compare(dto.currentPassword, account?.passwordHash ?? DUMMY_HASH);
+    if (!account || account.principal.subjectId !== p.subjectId || account.principal.type !== p.type || !ok)
+      throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'Current password is incorrect.' });
+    if (dto.newPassword === dto.currentPassword) throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Choose a different password.' });
+    const passwordHash = await bcrypt.hash(dto.newPassword, BCRYPT_COST);
+    if (p.type === 'guest') await this.guests.update(p.subjectId, { passwordHash });
+    else await this.staff.update(p.subjectId, { passwordHash });
+    await this.tokens.revokeAllFor(p.type === 'guest' ? p.subjectId : null, p.type === 'staff' ? p.subjectId : null);
   }
 
   async currentUser(p: Principal) {

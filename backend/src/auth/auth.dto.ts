@@ -21,3 +21,8 @@ export class LoginDto {
 export class ForgotPasswordDto {
   @Transform(cleanEmail) @IsEmail() @MaxLength(254) email!: string;
 }
+
+export class ChangePasswordDto {
+  @IsString() @MaxLength(200) currentPassword!: string;
+  @IsString() @MinLength(10) @MaxLength(72) newPassword!: string;
+}

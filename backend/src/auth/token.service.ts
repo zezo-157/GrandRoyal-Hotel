@@ -77,7 +77,8 @@ export class TokenService {
       .where('token_hash = :hash AND revoked_at IS NULL', { hash: sha256(raw) }).execute();
   }
 
-  private async revokeAllFor(guestId: number | null, staffId: number | null): Promise<void> {
+  /** Log a person out everywhere (used on password change and when staff are deactivated). */
+  async revokeAllFor(guestId: number | null, staffId: number | null): Promise<void> {
     const qb = this.refreshRepo.createQueryBuilder().update(RefreshToken).set({ revokedAt: () => 'now()' });
     if (guestId) await qb.where('guest_id = :guestId AND revoked_at IS NULL', { guestId }).execute();
     else if (staffId) await qb.where('staff_id = :staffId AND revoked_at IS NULL', { staffId }).execute();

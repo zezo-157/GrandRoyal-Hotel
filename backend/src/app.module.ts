@@ -15,6 +15,7 @@ import { GuestServicesModule } from './guest-services/guest-services.module';
 import { HousekeepingModule } from './housekeeping/housekeeping.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { PaymentsModule } from './payments/payments.module';
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { ContactModule } from './contact/contact.module';
 import { LookupsModule } from './lookups/lookups.module';
@@ -48,6 +49,7 @@ import { HealthController } from './health.controller';
     HousekeepingModule,
     MaintenanceModule,
     GuestServicesModule,
+    AdminModule,
   ],
   controllers: [HealthController],
   providers: [DbConstraintsService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
