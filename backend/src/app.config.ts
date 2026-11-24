@@ -20,6 +20,11 @@ export const config = () => ({
   smtpPass: process.env.SMTP_PASS ?? '',
   mailFrom: process.env.MAIL_FROM ?? 'Grand Royal Hotel <no-reply@grandroyal.local>',
   resetTokenMinutes: Number(process.env.RESET_TOKEN_MINUTES ?? 30),
+  // Royal chatbot: any OpenAI-compatible server. Empty LLM_BASE_URL = chatbot answers with a polite fallback.
+  llmBaseUrl: process.env.LLM_BASE_URL ?? '',
+  llmApiKey: process.env.LLM_API_KEY ?? '',
+  llmModel: process.env.LLM_MODEL ?? '',
+  llmTimeoutMs: Number(process.env.LLM_TIMEOUT_MS ?? 25000),
   taxRate: Number(process.env.TAX_RATE ?? 0.14),
 });
 export type AppConfig = ReturnType<typeof config>;

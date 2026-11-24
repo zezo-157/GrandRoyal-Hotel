@@ -17,6 +17,7 @@ import { HousekeepingModule } from './housekeeping/housekeeping.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { PaymentsModule } from './payments/payments.module';
 import { AdminModule } from './admin/admin.module';
+import { ChatbotModule } from './chatbot/chatbot.module';
 import { MailModule } from './mail/mail.service';
 import { AuthModule } from './auth/auth.module';
 import { ContactModule } from './contact/contact.module';
@@ -56,6 +57,7 @@ import { HealthController } from './health.controller';
     GuestServicesModule,
     AdminModule,
     MailModule,
+    ChatbotModule,
   ],
   controllers: [HealthController],
   providers: [DbConstraintsService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

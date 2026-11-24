@@ -81,6 +81,14 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - The API refuses to start in production with demo secrets, no HTTPS cookies, no SMTP, `DB_SYNC=true`, or `PAYMENT_PROVIDER=mock`.
 - Still needed before real money: a real `PaymentProvider` (implement `createCheckout`, `verify`, `refund` in `src/payments/payment-provider.ts`; Paymob/Stripe/etc. need the owner's merchant keys).
 
+## Royal, the AI concierge (done)
+- `POST /chatbot/messages {conversationId?, messageText}` (open to visitors; 20/min per IP via `CHAT_RATE_LIMIT`). Reply: `{conversationId, message}`. Anonymous visitors get an HttpOnly cookie `grh_chat` that owns their conversation; nobody can read or continue another person's conversation.
+- Model: any OpenAI-compatible server. Set `LLM_BASE_URL`, `LLM_MODEL` (and `LLM_API_KEY` in `.env`, never in code or chat). The model must support tool calling. Empty = Royal answers with a polite "contact the front desk" message.
+- Persona: `src/chatbot/persona.ts` (luxury concierge tone, answers in the guest's language, only facts from tools, never reveals other guests' data).
+- Tools (`chatbot.tools.ts`), always run as the signed-in caller (the model cannot pick whose data it reads): room types, policies, availability, my bookings, cancellation terms (read only), create booking (held unpaid; guest pays on the website), service request / problem report for an active stay. Royal cannot cancel, modify, refund or take payment.
+- Limits: 20 history messages sent, 4 tool rounds per message, 1000 chars per message, 300 messages per conversation; any model/network error returns the fallback reply.
+- Check it (fake model, no internet): API running with `LLM_BASE_URL=http://localhost:4999 LLM_MODEL=fake AUTH_RATE_LIMIT=1000 WRITE_RATE_LIMIT=1000 CHAT_RATE_LIMIT=1000`, then `npm run test:chatbot`.
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.

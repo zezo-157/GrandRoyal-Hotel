@@ -16,7 +16,8 @@
     "test:staffops": "node scripts/staff-ops-smoke.mjs",
     "test:services": "node scripts/guest-services-smoke.mjs",
     "test:admin": "node scripts/admin-smoke.mjs",
-    "test:reset": "node scripts/reset-smoke.mjs"
+    "test:reset": "node scripts/reset-smoke.mjs",
+    "test:chatbot": "node scripts/chatbot-smoke.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.11",

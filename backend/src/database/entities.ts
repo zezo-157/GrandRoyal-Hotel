@@ -223,6 +223,8 @@ export class Feedback {
 export class ChatbotConversation {
   @PrimaryGeneratedColumn() conversationId!: number;
   @Column({ type: 'int', nullable: true }) guestId!: number | null;
+  /** Not in the ERD: who may continue this chat (signed-in id, or a hash of the anonymous visitor's cookie). */
+  @Index() @Column({ type: 'varchar', length: 80, nullable: true }) ownerKey!: string | null;
   @CreateDateColumn(when) startedAt!: Date;
   @Column({ length: 160 }) topic!: string;
 }
