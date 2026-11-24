@@ -9,12 +9,17 @@ import { DbConstraintsService } from './db-constraints.service';
 import { ALL_ENTITIES, Discount, Guest, HotelPolicy, Nationality, Room, RoomType, Staff } from './entities';
 import { RoomStatus } from './enums';
 
+// The seed runs outside Nest, so load backend/.env ourselves (Node 20.12+). Real environment variables still win.
+try { (process as any).loadEnvFile?.('.env'); } catch { /* no .env file: defaults apply */ }
+
 async function main() {
   const cfg = config();
-  const db = new DataSource({ type: 'postgres', url: cfg.databaseUrl, entities: ALL_ENTITIES, namingStrategy: new SnakeNamingStrategy(), synchronize: true });
+  // SEED_PASSWORD lets a public demo use something other than the well-known default.
+  const demoPassword = process.env.SEED_PASSWORD ?? 'Password123!';
+  const db = new DataSource({ type: 'postgres', url: cfg.databaseUrl, ssl: cfg.dbSsl, entities: ALL_ENTITIES, namingStrategy: new SnakeNamingStrategy(), synchronize: cfg.dbSync });
   await db.initialize();
   await new DbConstraintsService(db).onApplicationBootstrap();
-  const passwordHash = await bcrypt.hash('Password123!', 10);
+  const passwordHash = await bcrypt.hash(demoPassword, 10);
 
   if (await db.getRepository(Nationality).count() > 0) { console.log('Already seeded. Nothing to do.'); await db.destroy(); return; }
 
@@ -51,7 +56,7 @@ async function main() {
   const year = new Date().getFullYear();
   await db.getRepository(Discount).save([{ code: 'WELCOME10', discountType: 'Percentage', discountValue: 10, validFrom: `${year}-01-01`, validTo: `${year + 1}-12-31` }]);
 
-  console.log('Seeded. Accounts (password Password123!): admin@x.com, reception@x.com, housekeeping@x.com, maintenance@x.com, guest@x.com, sara@x.com. Discount: WELCOME10');
+  console.log(`Seeded. Accounts (password ${process.env.SEED_PASSWORD ? 'from SEED_PASSWORD' : 'Password123!'}): admin@x.com, reception@x.com, housekeeping@x.com, maintenance@x.com, guest@x.com, sara@x.com. Discount: WELCOME10`);
   await db.destroy();
 }
 void main();

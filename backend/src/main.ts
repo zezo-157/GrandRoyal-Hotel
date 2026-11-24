@@ -14,7 +14,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();
   // Behind nginx / a load balancer: use the real client IP for rate limiting.
-  if (process.env.TRUST_PROXY === 'true') app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  // TRUST_PROXY=true means 1 proxy in front; a number means that many proxies (e.g. 2 = Netlify proxy + Render).
+  const hops = process.env.TRUST_PROXY === 'true' ? 1 : /^\d+$/.test(process.env.TRUST_PROXY ?? '') ? Number(process.env.TRUST_PROXY) : 0;
+  if (hops > 0) app.getHttpAdapter().getInstance().set('trust proxy', hops);
   const cfg = app.get<ConfigService<AppConfig, true>>(ConfigService);
 
   app.setGlobalPrefix('api');

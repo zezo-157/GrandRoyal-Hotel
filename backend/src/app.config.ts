@@ -3,6 +3,10 @@ export const config = () => ({
   port: Number(process.env.PORT ?? 3000),
   databaseUrl: process.env.DATABASE_URL ?? 'postgresql://hotel:hotel@localhost:5432/hotel',
   dbSync: process.env.DB_SYNC !== 'false',
+  // Managed Postgres (Neon, Supabase, ...) requires TLS.
+  dbSsl: process.env.DB_SSL === 'true',
+  // Free public demo: allows the fake payment page and a missing SMTP server in production (loud warnings, never silent).
+  demoMode: process.env.DEMO_MODE === 'true',
   frontendOrigin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:4200',
   jwtAccessSecret: process.env.JWT_ACCESS_SECRET ?? 'dev-only-access-secret-change-me-please-32chars',
   accessTtlSeconds: Number(process.env.ACCESS_TOKEN_TTL_SECONDS ?? 900),
@@ -37,7 +41,11 @@ export function assertSafeConfig(c: AppConfig): void {
   if (c.paymentSigningSecret.startsWith('dev-only')) problems.push('PAYMENT_SIGNING_SECRET must be set');
   if (!c.cookieSecure) problems.push('COOKIE_SECURE must be true (HTTPS)');
   if (c.dbSync) problems.push('DB_SYNC must be false (use migrations)');
-  if (c.paymentProvider === 'mock') problems.push('PAYMENT_PROVIDER=mock is for testing only');
-  if (!c.smtpHost) problems.push('SMTP_HOST must be set (password reset emails)');
+  if (c.demoMode) {
+    console.warn('WARNING: DEMO_MODE=true. Fake payments' + (c.smtpHost ? '' : ' and no email sending') + ' are allowed. Never use this for a real hotel.');
+  } else {
+    if (c.paymentProvider === 'mock') problems.push('PAYMENT_PROVIDER=mock is for testing only (or set DEMO_MODE=true for a public demo)');
+    if (!c.smtpHost) problems.push('SMTP_HOST must be set (password reset emails)');
+  }
   if (problems.length) throw new Error('Unsafe production configuration:\n - ' + problems.join('\n - '));
 }

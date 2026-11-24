@@ -6,6 +6,13 @@ import { DataSource } from 'typeorm';
 export class HealthController {
   constructor(private readonly db: DataSource) {}
 
+  /** No database call: lets a free host (or you) wake the API without waking the database too. */
+  @Public()
+  @Get('live')
+  live() {
+    return { status: 'ok' };
+  }
+
   @Public()
   @Get()
   async check() {

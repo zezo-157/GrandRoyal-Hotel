@@ -35,6 +35,7 @@ import { HealthController } from './health.controller';
       useFactory: (cfg: ConfigService<AppConfig, true>) => ({
         type: 'postgres' as const,
         url: cfg.get('databaseUrl', { infer: true }),
+        ssl: cfg.get('dbSsl', { infer: true }),
         entities: ALL_ENTITIES,
         namingStrategy: new SnakeNamingStrategy(),
         synchronize: cfg.get('dbSync', { infer: true }),
