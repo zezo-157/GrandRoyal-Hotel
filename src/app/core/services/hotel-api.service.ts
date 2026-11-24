@@ -61,7 +61,7 @@ export class HotelApiService {
   getAdminServiceRequests(): Observable<ApiResponse<ServiceRequest[]>> { return this.http.get<ApiResponse<ServiceRequest[]>>(this.url('admin/service-requests')); }
   updateServiceRequest(requestId: number, body: UpdateServiceRequestCommand): Observable<ApiResponse<ServiceRequest>> { return this.http.patch<ApiResponse<ServiceRequest>>(this.url(`service-requests/${requestId}`), body); }
   submitFeedback(body: CreateFeedbackCommand): Observable<ApiResponse<Feedback>> { return this.http.post<ApiResponse<Feedback>>(this.url('feedback'), body); }
-  sendChatMessage(body: ChatMessageCommand): Observable<ApiResponse<ChatMessageResult>> { return this.http.post<ApiResponse<ChatMessageResult>>(this.url('chatbot/messages'), body); }
+  sendChatMessage(body: ChatMessageCommand): Observable<ApiResponse<ChatMessageResult>> { return this.http.post<ApiResponse<ChatMessageResult>>(this.url('chatbot/messages'), body, { withCredentials: true }); }
 
   receptionistCheckIn(bookingId: number, body: CheckInCommand): Observable<ApiResponse<Booking>> { return this.http.post<ApiResponse<Booking>>(this.url(`reception/bookings/${bookingId}/check-in`), body); }
   previewCheckOut(bookingId: number): Observable<ApiResponse<CheckOutPreview>> { return this.http.get<ApiResponse<CheckOutPreview>>(this.url(`reception/bookings/${bookingId}/checkout-preview`)); }
@@ -81,6 +81,9 @@ export class HotelApiService {
   createRoom(body: CreateRoomCommand): Observable<ApiResponse<Room>> { return this.http.post<ApiResponse<Room>>(this.url('admin/rooms'), body); }
   updateRoom(roomId: number, body: Partial<CreateRoomCommand>): Observable<ApiResponse<Room>> { return this.http.patch<ApiResponse<Room>>(this.url(`admin/rooms/${roomId}`), body); }
   deactivateRoom(roomId: number): Observable<void> { return this.http.delete<void>(this.url(`admin/rooms/${roomId}`)); }
+  resetPassword(body: { token: string; newPassword: string }): Observable<void> { return this.http.post<void>(this.url('auth/reset-password'), body); }
+  changePassword(body: { currentPassword: string; newPassword: string }): Observable<void> { return this.http.post<void>(this.url('auth/change-password'), body, { withCredentials: true }); }
+  resetStaffPassword(staffId: number): Observable<ApiResponse<{ staffId: number; temporaryPassword: string }>> { return this.http.post<ApiResponse<{ staffId: number; temporaryPassword: string }>>(this.url(`admin/staff/${staffId}/reset-password`), {}); }
   getStaff(): Observable<ApiResponse<Staff[]>> { return this.http.get<ApiResponse<Staff[]>>(this.url('admin/staff')); }
   createStaff(body: CreateStaffCommand): Observable<ApiResponse<Staff>> { return this.http.post<ApiResponse<Staff>>(this.url('admin/staff'), body); }
   updateStaff(staffId: number, body: UpdateStaffCommand): Observable<ApiResponse<Staff>> { return this.http.patch<ApiResponse<Staff>>(this.url(`admin/staff/${staffId}`), body); }

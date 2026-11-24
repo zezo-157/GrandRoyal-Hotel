@@ -28,6 +28,8 @@ export const routes: Routes = [
     { path: 'policy-management', loadComponent: () => import('./pages/policy-management/policy-management.component').then(m => m.PolicyManagementPageComponent), canActivate: [roleGuard], data: { roles: ['Admin'] } },
     { path: 'presidential-details', loadComponent: () => import('./pages/presidential-details/presidential-details.component').then(m => m.PresidentialDetailsPageComponent) },
     { path: 'receptionist-dashboard', loadComponent: () => import('./pages/receptionist-dashboard/receptionist-dashboard.component').then(m => m.ReceptionistDashboardPageComponent), canActivate: [roleGuard], data: { roles: ['Admin', 'Receptionist'] } },
+    { path: 'reset-password', loadComponent: () => import('./pages/reset-password/reset-password.component').then(m => m.ResetPasswordPageComponent) },
+    { path: 'change-password', loadComponent: () => import('./pages/change-password/change-password.component').then(m => m.ChangePasswordPageComponent), canActivate: [roleGuard] },
     { path: 'register', loadComponent: () => import('./pages/register/register.component').then(m => m.RegisterPageComponent) },
     { path: 'room-details', loadComponent: () => import('./pages/room-details/room-details.component').then(m => m.RoomDetailsPageComponent) },
     { path: 'room-management', loadComponent: () => import('./pages/room-management/room-management.component').then(m => m.RoomManagementPageComponent), canActivate: [roleGuard], data: { roles: ['Admin'] } },

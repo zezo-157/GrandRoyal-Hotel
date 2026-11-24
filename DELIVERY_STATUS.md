@@ -1,3 +1,5 @@
+> **Update:** the Node.js backend now lives in `backend/` (NestJS + PostgreSQL) and the frontend has been run against it end to end: auth with password reset, bookings and payments, reception, housekeeping, maintenance, guest services, admin, and the Royal AI concierge. See `backend/README.md`.
+
 # Delivery status — Grand Royal Hotel Frontend
 
 **Status: GitHub-ready source package / not yet production-verified.**

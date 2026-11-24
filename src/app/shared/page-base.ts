@@ -19,6 +19,10 @@ const ROOM_INFO: Record<string, { name: string; description: string; image: stri
   presidential: { name: 'Royal Presidential Suite', description: 'The ultimate luxury experience and privacy.', image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=85', features: 'Luxury Suite · King Bed · Exclusive Facilities' }
 };
 
+const DEPARTMENT_ROLE: Record<string, string> = { Reception: 'Receptionist', Housekeeping: 'Housekeeping', Maintenance: 'Maintenance', Restaurant: 'Staff', Management: 'Admin' };
+const roleForDepartment = (department: string): string => DEPARTMENT_ROLE[department] ?? 'Staff';
+const departmentForRole = (role: string): string => Object.entries(DEPARTMENT_ROLE).find(([, r]) => r === role)?.[0] ?? role;
+
 @Directive()
 export abstract class PageBase implements OnInit, AfterViewInit {
   private readonly bookingStore = inject(BookingDemoStore);
@@ -67,6 +71,36 @@ export abstract class PageBase implements OnInit, AfterViewInit {
     this.populateBookingSearchFromQuery();
   }
 
+
+  /** Small non-blocking message (replaces alert()). Errors stay a bit longer. */
+  protected notify(message: string, kind?: 'success' | 'error' | 'info'): void {
+    const type = kind ?? (/could not|cannot|failed|not been|unable|no \w+ found|error|invalid|refused|not found/i.test(message) ? 'error' : 'success');
+    let host = document.getElementById('toast-host');
+    if (!host) { host = document.createElement('div'); host.id = 'toast-host'; host.setAttribute('role', 'status'); host.setAttribute('aria-live', 'polite'); document.body.appendChild(host); }
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    const text = document.createElement('span'); text.textContent = message;
+    const close = document.createElement('button'); close.type = 'button'; close.setAttribute('aria-label', 'Dismiss'); close.textContent = '×';
+    const remove = () => { toast.classList.add('toast-out'); setTimeout(() => toast.remove(), 250); };
+    close.addEventListener('click', remove);
+    toast.append(text, close); host.appendChild(toast);
+    setTimeout(remove, type === 'error' ? 8000 : 5000);
+  }
+
+  /** Shows a value that will never be shown again (a temporary password) with a copy button. */
+  protected showSecret(title: string, note: string, secret: string): void {
+    const dialog = document.createElement('dialog'); dialog.className = 'secret-dialog';
+    const h = document.createElement('h3'); h.textContent = title;
+    const p = document.createElement('p'); p.textContent = note;
+    const code = document.createElement('code'); code.textContent = secret;
+    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'gold-button'; copy.textContent = 'COPY';
+    copy.addEventListener('click', () => { void navigator.clipboard?.writeText(secret); copy.textContent = 'COPIED'; });
+    const done = document.createElement('button'); done.type = 'button'; done.className = 'ghost-button'; done.textContent = 'DONE';
+    done.addEventListener('click', () => { dialog.close(); dialog.remove(); });
+    const row = document.createElement('div'); row.className = 'secret-actions'; row.append(copy, done);
+    dialog.append(h, p, code, row); document.body.appendChild(dialog); dialog.showModal();
+  }
+
   printPage(event?: Event): void {
     event?.preventDefault();
     window.print();
@@ -94,7 +128,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const guestsCount = Number(form.querySelector<HTMLSelectElement>('#guests')?.value ?? 1);
       const today = this.toIsoDate(new Date());
       if (!checkInDate || !checkOutDate || checkInDate < today || checkOutDate <= checkInDate || !Number.isInteger(guestsCount) || guestsCount < 1) {
-        window.alert('Choose a check-in date today or later, a later check-out date, and a valid guest count.');
+        this.notify('Choose a check-in date today or later, a later check-out date, and a valid guest count.');
         return;
       }
       void this.router.navigate(['/booking'], { queryParams: { checkInDate, checkOutDate, guestsCount } });
@@ -105,8 +139,8 @@ export abstract class PageBase implements OnInit, AfterViewInit {
     if (forgotEmail) {
       event.preventDefault();
       this.hotelApi.requestPasswordReset({ email: forgotEmail.value.trim() }).subscribe({
-        next: () => { window.alert('If an account exists for this email, password reset instructions will be sent.'); form.reset(); },
-        error: () => window.alert('Password reset could not be requested right now. Please try again later.')
+        next: () => { this.notify('If an account exists for this email, password reset instructions will be sent.'); form.reset(); },
+        error: () => this.notify('Password reset could not be requested right now. Please try again later.')
       });
       return;
     }
@@ -116,10 +150,10 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const value = (selector: string) => form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selector)?.value.trim() ?? '';
       const fullName = value('#full-name'); const email = value('#email'); const phone = value('#phone');
       const subject = value('#subject'); const message = value('#message');
-      if (!fullName || !email || !subject || !message) { window.alert('Complete your name, email, subject, and message.'); return; }
+      if (!fullName || !email || !subject || !message) { this.notify('Complete your name, email, subject, and message.'); return; }
       this.hotelApi.sendContactMessage({ fullName, email, ...(phone ? { phone } : {}), subject, message }).subscribe({
-        next: () => { window.alert('Your message was sent to the hotel team.'); form.reset(); },
-        error: () => window.alert('Your message could not be sent. Please try again later or contact the hotel by phone.')
+        next: () => { this.notify('Your message was sent to the hotel team.'); form.reset(); },
+        error: () => this.notify('Your message could not be sent. Please try again later or contact the hotel by phone.')
       });
       return;
     }
@@ -134,7 +168,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
           const returnUrl = this.router.parseUrl(this.router.url).queryParams['returnUrl'];
           void this.router.navigateByUrl(typeof returnUrl === 'string' && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.includes('\\') ? returnUrl : homeForRoles(response.data.user.roles));
         },
-        error: () => window.alert('Sign in failed. Check your details or confirm that the hotel API is running.')
+        error: () => this.notify('Sign in failed. Check your details or confirm that the hotel API is running.')
       });
       return;
     }
@@ -146,14 +180,14 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const phone = form.querySelector<HTMLInputElement>('#phone')?.value.trim() ?? '';
       const password = form.querySelector<HTMLInputElement>('#registerPassword')?.value ?? '';
       const nationalityId = Number(form.querySelector<HTMLSelectElement>('#nationalityId')?.value);
-      if (!Number.isInteger(nationalityId) || nationalityId <= 0) { window.alert('Select a nationality loaded from the hotel API before creating an account.'); return; }
+      if (!Number.isInteger(nationalityId) || nationalityId <= 0) { this.notify('Select a nationality loaded from the hotel API before creating an account.'); return; }
       this.hotelApi.register({ fullName: registerName.value.trim(), email, phone, password, nationalityId }).subscribe({
         next: (response) => {
           this.authSession.setSession(response.data);
           const returnUrl = this.router.parseUrl(this.router.url).queryParams['returnUrl'];
           void this.router.navigateByUrl(typeof returnUrl === 'string' && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.includes('\\') ? returnUrl : homeForRoles(response.data.user.roles));
         },
-        error: () => window.alert('Account creation failed. Confirm that the hotel API is running and that the details are valid.')
+        error: () => this.notify('Account creation failed. Confirm that the hotel API is running and that the details are valid.')
       });
       return;
     }
@@ -163,44 +197,44 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const reference = (this.bookingStore.getSelectedReference() || form.querySelector<HTMLInputElement>('#booking-reference')?.value || '').replace(/^#/, '').trim();
       const reason = form.querySelector<HTMLSelectElement>('#cancel-reason')?.value || '';
       const additionalDetails = form.querySelector<HTMLTextAreaElement>('#additional-details')?.value || '';
-      if (!reference) { window.alert('Open a booking from your booking history before cancelling it.'); return; }
+      if (!reference) { this.notify('Open a booking from your booking history before cancelling it.'); return; }
       this.hotelApi.getBookingByReference(reference).subscribe({
         next: (bookingResponse) => {
           const booking = bookingResponse.data;
           this.hotelApi.getCancellationQuote(booking.bookingId).subscribe({
             next: (quoteResponse) => {
               const quote = quoteResponse.data;
-              if (!quote.canCancel) { window.alert(quote.policyText || 'This booking is not eligible for cancellation.'); return; }
+              if (!quote.canCancel) { this.notify(quote.policyText || 'This booking is not eligible for cancellation.'); return; }
               const summary = `Cancellation fee: ${quote.currency} ${quote.cancellationFee.toFixed(2)}\nEstimated refund: ${quote.currency} ${quote.refundAmount.toFixed(2)}\n\n${quote.policyText}`;
               if (!window.confirm(`Review the cancellation terms before confirming:\n\n${summary}`)) return;
               this.hotelApi.cancelBooking(booking.bookingId, { reason, additionalDetails }).subscribe({
                 next: (result) => {
                   if (result.data.refund) {
                     this.hotelApi.getRefund(result.data.refund.refundId).subscribe({
-                      next: (refundResponse) => { window.alert(`Booking ${booking.bookingReference} was cancelled. Latest refund status: ${refundResponse.data.status}. A cancellation does not mean the refund has already reached your payment method.`); void this.router.navigateByUrl('/booking-history'); },
-                      error: () => { window.alert(`Booking ${booking.bookingReference} was cancelled. Refund status is ${result.data.refund?.status || 'pending'}; the latest refund status could not be retrieved.`); void this.router.navigateByUrl('/booking-history'); }
+                      next: (refundResponse) => { this.notify(`Booking ${booking.bookingReference} was cancelled. Latest refund status: ${refundResponse.data.status}. A cancellation does not mean the refund has already reached your payment method.`); void this.router.navigateByUrl('/booking-history'); },
+                      error: () => { this.notify(`Booking ${booking.bookingReference} was cancelled. Refund status is ${result.data.refund?.status || 'pending'}; the latest refund status could not be retrieved.`); void this.router.navigateByUrl('/booking-history'); }
                     });
                   } else {
-                    window.alert(`Booking ${booking.bookingReference} was cancelled. No refund was issued by the server.`);
+                    this.notify(`Booking ${booking.bookingReference} was cancelled. No refund was issued by the server.`);
                     void this.router.navigateByUrl('/booking-history');
                   }
                 },
-                error: () => window.alert('Cancellation failed. The booking status or cancellation policy may have changed.')
+                error: () => this.notify('Cancellation failed. The booking status or cancellation policy may have changed.')
               });
             },
-            error: () => window.alert('The cancellation quote could not be loaded. No cancellation was performed.')
+            error: () => this.notify('The cancellation quote could not be loaded. No cancellation was performed.')
           });
         },
         error: () => {
           const localBookings = this.getBookings();
           const local = localBookings.find(item => item.reference === reference);
-          if (!local) { window.alert('Booking not found or the hotel API is unavailable.'); return; }
+          if (!local) { this.notify('Booking not found or the hotel API is unavailable.'); return; }
           const currentStatus = this.getBookingStatus(local);
-          if (currentStatus === 'Cancelled' || currentStatus === 'Completed') { window.alert(`This ${currentStatus.toLowerCase()} booking cannot be cancelled.`); return; }
+          if (currentStatus === 'Cancelled' || currentStatus === 'Completed') { this.notify(`This ${currentStatus.toLowerCase()} booking cannot be cancelled.`); return; }
           if (!window.confirm('Cancel this browser-demo booking? No server cancellation or refund will be performed.')) return;
           local.status = 'Cancelled'; local['cancelReason'] = reason; local['cancellationDetails'] = additionalDetails;
-          if (!this.saveBookings(localBookings)) { window.alert('The cancellation could not be saved in this browser.'); return; }
-          window.alert('The browser-demo booking was marked as cancelled. No refund was processed.');
+          if (!this.saveBookings(localBookings)) { this.notify('The cancellation could not be saved in this browser.'); return; }
+          this.notify('The browser-demo booking was marked as cancelled. No refund was processed.');
           void this.router.navigateByUrl('/booking-history');
         }
       });
@@ -215,39 +249,39 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       if (index < 0) {
         const value = (selector: string) => form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selector)?.value?.trim() ?? '';
         const checkInDate = value('#check-in'); const checkOutDate = value('#check-out'); const guestsCount = Number(value('#guests'));
-        if (!checkInDate || !checkOutDate || checkInDate < this.toIsoDate(new Date()) || checkOutDate <= checkInDate || !Number.isInteger(guestsCount) || guestsCount < 1) { window.alert('Choose a check-in date today or later, a later check-out date, and a valid guest count.'); return; }
+        if (!checkInDate || !checkOutDate || checkInDate < this.toIsoDate(new Date()) || checkOutDate <= checkInDate || !Number.isInteger(guestsCount) || guestsCount < 1) { this.notify('Choose a check-in date today or later, a later check-out date, and a valid guest count.'); return; }
         this.hotelApi.getBookingByReference(reference).subscribe({
           next: (bookingResponse) => {
             const booking = bookingResponse.data;
-            if (['Cancelled', 'CheckedOut', 'CheckedIn'].includes(booking.bookingStatus)) { window.alert('This booking can no longer be modified.'); return; }
+            if (['Cancelled', 'CheckedOut', 'CheckedIn'].includes(booking.bookingStatus)) { this.notify('This booking can no longer be modified.'); return; }
             this.hotelApi.modifyBooking(booking.bookingId, { checkInDate, checkOutDate, guestsCount, roomId: booking.roomId }).subscribe({
               next: (result) => {
                 if (result.data.paymentRequired) {
                   if (result.data.paymentCheckoutUrl) { window.location.assign(result.data.paymentCheckoutUrl); return; }
-                  window.alert('The requested changes require additional payment. The server has not confirmed the change yet because no payment checkout link was returned.');
+                  this.notify('The requested changes require additional payment. The server has not confirmed the change yet because no payment checkout link was returned.');
                   return;
                 }
-                window.alert(`Booking ${result.data.booking.bookingReference} was updated. Current status: ${result.data.booking.bookingStatus}.`);
+                this.notify(`Booking ${result.data.booking.bookingReference} was updated. Current status: ${result.data.booking.bookingStatus}.`);
                 this.bookingStore.setSelectedReference(result.data.booking.bookingReference);
                 void this.router.navigate(['/booking-details'], { queryParams: { bookingReference: result.data.booking.bookingReference } });
               },
-              error: () => window.alert('The server could not modify this booking. The original booking should remain unchanged if availability or payment validation failed.')
+              error: () => this.notify('The server could not modify this booking. The original booking should remain unchanged if availability or payment validation failed.')
             });
           },
-          error: () => window.alert('Booking not found. Open the reservation from your account and try again.')
+          error: () => this.notify('Booking not found. Open the reservation from your account and try again.')
         });
         return;
       }
       const currentStatus = this.getBookingStatus(bookings[index]);
-      if (currentStatus === 'Cancelled' || currentStatus === 'Completed') { window.alert(`A ${currentStatus.toLowerCase()} booking cannot be modified.`); return; }
+      if (currentStatus === 'Cancelled' || currentStatus === 'Completed') { this.notify(`A ${currentStatus.toLowerCase()} booking cannot be modified.`); return; }
       const value = (selector: string) => form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selector)?.value?.trim() ?? '';
       const checkIn = value('#check-in');
       const checkOut = value('#check-out');
       const today = this.toIsoDate(new Date());
-      if (!checkIn || !checkOut || checkIn < today || checkOut <= checkIn) { window.alert('Choose a check-in date today or later, and a check-out date after check-in.'); return; }
+      if (!checkIn || !checkOut || checkIn < today || checkOut <= checkIn) { this.notify('Choose a check-in date today or later, and a check-out date after check-in.'); return; }
       bookings[index] = { ...bookings[index], checkIn, checkOut, guests: value('#guests'), roomType: value('#room-type'), specialRequests: value('#special-requests'), updatedAt: new Date().toISOString() };
-      if (!this.saveBookings(bookings)) { window.alert('The changes could not be saved in this browser. Please check browser storage and try again.'); return; }
-      window.alert('Booking changes were saved in this browser demo.');
+      if (!this.saveBookings(bookings)) { this.notify('The changes could not be saved in this browser. Please check browser storage and try again.'); return; }
+      this.notify('Booking changes were saved in this browser demo.');
       window.location.href = '/booking-details';
       return;
     }
@@ -260,37 +294,37 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const guestsCount = Number(value('#guest-adults') || 1) + Number(value('#guest-children') || 0);
       const roomTypeId = Number(value('#new-room-type')); const nationalityId = Number(value('#admin-nationality'));
       const paymentMethod = value('#booking-payment');
-      if (checkInDate < this.toIsoDate(new Date()) || checkOutDate <= checkInDate || !Number.isInteger(guestsCount) || guestsCount < 1 || !Number.isInteger(roomTypeId) || roomTypeId < 1 || !Number.isInteger(nationalityId) || nationalityId < 1 || !paymentMethod) { window.alert('Complete the guest, nationality, dates, room type, and payment method correctly.'); return; }
+      if (checkInDate < this.toIsoDate(new Date()) || checkOutDate <= checkInDate || !Number.isInteger(guestsCount) || guestsCount < 1 || !Number.isInteger(roomTypeId) || roomTypeId < 1 || !Number.isInteger(nationalityId) || nationalityId < 1 || !paymentMethod) { this.notify('Complete the guest, nationality, dates, room type, and payment method correctly.'); return; }
       this.hotelApi.searchAvailability({ checkInDate, checkOutDate, guestsCount, roomTypeId }).subscribe({
         next: (availability) => {
           const room = availability.data[0];
-          if (!room) { window.alert('No rooms are available for the selected dates and room type.'); return; }
+          if (!room) { this.notify('No rooms are available for the selected dates and room type.'); return; }
           const command = { roomId: room.roomId, roomTypeId, checkInDate, checkOutDate, guestsCount, fullName: value('#guest-name'), email: value('#guest-email'), phone: value('#guest-phone'), nationalityId, ...(value('#booking-notes') ? { specialRequests: value('#booking-notes') } : {}) };
           this.hotelApi.createBooking(command).subscribe({
             next: (created) => {
               const booking = created.data.booking;
               const reference = booking.bookingReference;
               if (!created.data.paymentRequired) {
-                window.alert(`Booking ${reference} was created. Current server status: ${booking.bookingStatus}.`);
+                this.notify(`Booking ${reference} was created. Current server status: ${booking.bookingStatus}.`);
                 this.loadAdminBookings(); form.reset(); return;
               }
               if (created.data.paymentCheckoutUrl) { window.location.assign(created.data.paymentCheckoutUrl); return; }
               if (created.data.payment) {
-                window.alert(`Booking ${reference} is awaiting payment confirmation. No duplicate payment was created.`);
+                this.notify(`Booking ${reference} is awaiting payment confirmation. No duplicate payment was created.`);
                 this.loadAdminBookings(); form.reset(); return;
               }
               this.hotelApi.createPayment({ bookingId: booking.bookingId, method: paymentMethod, returnUrl: `${window.location.origin}/booking-details?bookingReference=${encodeURIComponent(reference)}` }).subscribe({
                 next: (payment) => {
                   if (payment.data.checkoutUrl) { window.location.assign(payment.data.checkoutUrl); return; }
-                  window.alert(`Booking ${reference} was created as Pending. Payment has not been confirmed.`); this.loadAdminBookings(); form.reset();
+                  this.notify(`Booking ${reference} was created as Pending. Payment has not been confirmed.`); this.loadAdminBookings(); form.reset();
                 },
-                error: () => { window.alert(`Booking ${reference} was created as Pending, but payment setup failed. It is not confirmed.`); this.loadAdminBookings(); form.reset(); }
+                error: () => { this.notify(`Booking ${reference} was created as Pending, but payment setup failed. It is not confirmed.`); this.loadAdminBookings(); form.reset(); }
               });
             },
-            error: () => window.alert('The booking could not be created. The server may have rejected the guest details or availability.')
+            error: () => this.notify('The booking could not be created. The server may have rejected the guest details or availability.')
           });
         },
-        error: () => window.alert('Room availability could not be checked. Confirm that the hotel API is running.')
+        error: () => this.notify('Room availability could not be checked. Confirm that the hotel API is running.')
       });
       return;
     }
@@ -305,19 +339,19 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       if (message) message.textContent = 'Checking room availability…';
       if (!Number.isInteger(guestsCount) || guestsCount < 1 || !Number.isInteger(roomTypeId) || roomTypeId < 1 || !Number.isInteger(nationalityId) || nationalityId < 1 || !paymentMethod) {
         if (message) message.textContent = 'Select guests, room type, nationality, and payment method.';
-        window.alert('Complete all required booking selections.'); return;
+        this.notify('Complete all required booking selections.'); return;
       }
       this.hotelApi.searchAvailability({ checkInDate, checkOutDate, guestsCount, roomTypeId }).subscribe({
         next: (availability) => {
           const availableRooms = availability.data;
-          if (!availableRooms.length) { if (message) message.textContent = 'No rooms are available for these dates and preferences.'; window.alert('No rooms are available for the selected dates. Choose different dates or a different room type.'); return; }
+          if (!availableRooms.length) { if (message) message.textContent = 'No rooms are available for these dates and preferences.'; this.notify('No rooms are available for the selected dates. Choose different dates or a different room type.'); return; }
           const room = availableRooms[0];
           const start = new Date(`${checkInDate}T00:00:00`); const end = new Date(`${checkOutDate}T00:00:00`);
           const nights = Math.round((end.getTime() - start.getTime()) / 86400000);
           const selectedRoomType = form.querySelector<HTMLSelectElement>('#room-type')?.selectedOptions[0];
           const nightlyRate = room.roomType?.basePrice ?? Number(selectedRoomType?.dataset['basePrice'] || 0);
           const bookingAmount = Math.max(0, nightlyRate * nights);
-          if (!Number.isFinite(bookingAmount) || bookingAmount <= 0) { if (message) message.textContent = 'Room pricing is unavailable. Please contact the hotel team.'; window.alert('The selected room price was not returned by the hotel API.'); return; }
+          if (!Number.isFinite(bookingAmount) || bookingAmount <= 0) { if (message) message.textContent = 'Room pricing is unavailable. Please contact the hotel team.'; this.notify('The selected room price was not returned by the hotel API.'); return; }
           const discountCode = value('#discount-code');
           const submitBooking = () => {
             const command = { roomId: room.roomId, roomTypeId, checkInDate, checkOutDate, guestsCount, fullName: value('#guest-name'), email: value('#guest-email'), phone: value('#guest-phone'), nationalityId, ...(discountCode ? { discountCode } : {}), ...(value('#special-requests') ? { specialRequests: value('#special-requests') } : {}) };
@@ -333,29 +367,29 @@ export abstract class PageBase implements OnInit, AfterViewInit {
                 if (created.data.paymentCheckoutUrl) { window.location.assign(created.data.paymentCheckoutUrl); return; }
                 if (created.data.payment) {
                   if (message) message.textContent = `Booking ${reference} is awaiting payment confirmation.`;
-                  window.alert(`Booking ${reference} is awaiting payment confirmation. No duplicate payment was created.`);
+                  this.notify(`Booking ${reference} is awaiting payment confirmation. No duplicate payment was created.`);
                   return;
                 }
                 this.hotelApi.createPayment({ bookingId: booking.bookingId, method: paymentMethod, returnUrl: `${window.location.origin}/booking-details?bookingReference=${encodeURIComponent(reference)}` }).subscribe({
                   next: (payment) => {
                     if (payment.data.checkoutUrl) { window.location.assign(payment.data.checkoutUrl); return; }
                     if (message) message.textContent = `Booking ${reference} is pending payment confirmation.`;
-                    window.alert(`Booking request ${reference} was created. Payment is pending; the reservation is not confirmed yet.`);
+                    this.notify(`Booking request ${reference} was created. Payment is pending; the reservation is not confirmed yet.`);
                   },
-                  error: () => { if (message) message.textContent = `Booking ${reference} is pending payment setup.`; window.alert(`Booking ${reference} was created as Pending, but payment setup failed. It is not confirmed.`); }
+                  error: () => { if (message) message.textContent = `Booking ${reference} is pending payment setup.`; this.notify(`Booking ${reference} was created as Pending, but payment setup failed. It is not confirmed.`); }
                 });
               },
-              error: () => { if (message) message.textContent = 'The booking could not be created.'; window.alert('The booking request was rejected by the hotel server. Check availability and your details.'); }
+              error: () => { if (message) message.textContent = 'The booking could not be created.'; this.notify('The booking request was rejected by the hotel server. Check availability and your details.'); }
             });
           };
           if (discountCode) {
             this.hotelApi.validateDiscount({ code: discountCode, bookingAmount, checkInDate }).subscribe({
-              next: (discount) => { if (!discount.data.valid) { if (message) message.textContent = discount.data.reason || 'Discount code is invalid.'; window.alert(discount.data.reason || 'The discount code is not valid.'); return; } submitBooking(); },
-              error: () => { if (message) message.textContent = 'Discount validation failed.'; window.alert('The discount code could not be validated. Try again or remove it.'); }
+              next: (discount) => { if (!discount.data.valid) { if (message) message.textContent = discount.data.reason || 'Discount code is invalid.'; this.notify(discount.data.reason || 'The discount code is not valid.'); return; } submitBooking(); },
+              error: () => { if (message) message.textContent = 'Discount validation failed.'; this.notify('The discount code could not be validated. Try again or remove it.'); }
             });
           } else submitBooking();
         },
-        error: () => { if (message) message.textContent = 'Availability could not be checked.'; window.alert('Room availability could not be checked. Confirm that the hotel API is running.'); }
+        error: () => { if (message) message.textContent = 'Availability could not be checked.'; this.notify('Room availability could not be checked. Confirm that the hotel API is running.'); }
       });
       return;
     }
@@ -365,7 +399,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const value = (selector: string) => form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selector)?.value?.trim() ?? '';
       const roomNumber = value('#new-room-number'); const floor = Number(value('#new-room-floor'));
       const roomTypeId = Number(value('#new-room-type')); const status = value('#new-room-status') as 'Available' | 'Reserved' | 'Occupied' | 'Cleaning' | 'Maintenance';
-      if (!roomNumber || !Number.isInteger(floor) || floor < 1 || !Number.isInteger(roomTypeId) || roomTypeId < 1 || !['Available', 'Reserved', 'Occupied', 'Cleaning', 'Maintenance'].includes(status)) { window.alert('Complete the room number, floor, room type, and status.'); return; }
+      if (!roomNumber || !Number.isInteger(floor) || floor < 1 || !Number.isInteger(roomTypeId) || roomTypeId < 1 || !['Available', 'Reserved', 'Occupied', 'Cleaning', 'Maintenance'].includes(status)) { this.notify('Complete the room number, floor, room type, and status.'); return; }
       const command = { roomNumber, floor, roomTypeId, status };
       const roomId = Number(form.dataset['roomId'] || 0);
       const request = roomId > 0 ? this.hotelApi.updateRoom(roomId, command) : this.hotelApi.createRoom(command);
@@ -374,9 +408,9 @@ export abstract class PageBase implements OnInit, AfterViewInit {
           form.reset(); delete form.dataset['roomId'];
           const heading = document.querySelector<HTMLElement>('.add-room-heading h2'); if (heading) heading.textContent = 'Add New Room';
           const submit = form.querySelector<HTMLButtonElement>('.save-room-btn'); if (submit) submit.textContent = 'SAVE NEW ROOM';
-          this.loadAdminRooms(); window.alert(roomId > 0 ? 'Room updated on the hotel server.' : 'Room created on the hotel server.');
+          this.loadAdminRooms(); this.notify(roomId > 0 ? 'Room updated on the hotel server.' : 'Room created on the hotel server.');
         },
-        error: () => window.alert('Room could not be saved. Check the room type, room number, and admin API connection.')
+        error: () => this.notify('Room could not be saved. Check the room type, room number, and admin API connection.')
       });
       return;
     }
@@ -385,10 +419,10 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       event.preventDefault();
       const roomTypeId = Number(form.querySelector<HTMLSelectElement>('#price-room-type')?.value || 0);
       const basePrice = Number(form.querySelector<HTMLInputElement>('#room-type-base-price')?.value || 0);
-      if (!Number.isInteger(roomTypeId) || roomTypeId <= 0 || !Number.isFinite(basePrice) || basePrice <= 0) { window.alert('Select a room type and enter a positive base price.'); return; }
+      if (!Number.isInteger(roomTypeId) || roomTypeId <= 0 || !Number.isFinite(basePrice) || basePrice <= 0) { this.notify('Select a room type and enter a positive base price.'); return; }
       this.hotelApi.updateRoomTypePrice(roomTypeId, { basePrice }).subscribe({
-        next: () => { window.alert('Room type base price updated on the hotel server.'); this.loadAdminRooms(); form.reset(); },
-        error: () => window.alert('Room type price could not be updated. Check admin permissions and API connection.')
+        next: () => { this.notify('Room type base price updated on the hotel server.'); this.loadAdminRooms(); form.reset(); },
+        error: () => this.notify('Room type price could not be updated. Check admin permissions and API connection.')
       });
       return;
     }
@@ -396,17 +430,19 @@ export abstract class PageBase implements OnInit, AfterViewInit {
     if (form.classList.contains('staff-add-form')) {
       event.preventDefault();
       const value = (selector: string) => form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selector)?.value?.trim() ?? '';
-      const command = { fullName: value('#staff-full-name'), email: value('#staff-email-address'), phone: value('#staff-phone-number'), role: `${value('#staff-department')} / ${value('#staff-position')}`, employmentStatus: value('#staff-employment-status') };
+      const command = { fullName: value('#staff-full-name'), email: value('#staff-email-address'), phone: value('#staff-phone-number'), role: roleForDepartment(value('#staff-department')), position: value('#staff-position'), employmentStatus: value('#staff-employment-status') };
       const staffId = Number(form.dataset['staffId'] || 0);
       const request = staffId > 0 ? this.hotelApi.updateStaff(staffId, command) : this.hotelApi.createStaff(command);
       request.subscribe({
-        next: () => {
+        next: (saved) => {
+          const temp = (saved.data as { temporaryPassword?: string }).temporaryPassword;
+          if (temp) this.showSecret('Employee created', `Give ${command.fullName} this temporary password. It is shown only once; they should change it after the first sign-in.`, temp);
           form.reset(); delete form.dataset['staffId'];
           const heading = document.querySelector<HTMLElement>('.staff-form-heading h2'); if (heading) heading.textContent = 'Add New Employee';
           const submit = form.querySelector<HTMLButtonElement>('.staff-submit-btn'); if (submit) submit.textContent = 'ADD EMPLOYEE';
-          this.loadAdminStaff(); window.alert(staffId > 0 ? 'Staff record updated on the hotel server.' : 'Staff member created on the hotel server.');
+          this.loadAdminStaff(); this.notify(staffId > 0 ? 'Staff record updated.' : 'Staff member created.');
         },
-        error: () => window.alert('Staff record could not be saved. Check the email, role, and admin API connection.')
+        error: () => this.notify('Staff record could not be saved. The email may already be in use.')
       });
       return;
     }
@@ -419,7 +455,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const staffInput = form.querySelector<HTMLInputElement>('#maintenance-staff-id')?.value.trim() ?? '';
       const assignedStaffId = staffInput ? Number(staffInput) : undefined;
       if (!Number.isInteger(roomId) || roomId <= 0 || !description || !['Low', 'Medium', 'High'].includes(priority) || (assignedStaffId !== undefined && (!Number.isInteger(assignedStaffId) || assignedStaffId <= 0))) {
-        window.alert('Enter a valid room ID, issue description, priority, and optional positive staff ID.'); return;
+        this.notify('Enter a valid room ID, issue description, priority, and optional positive staff ID.'); return;
       }
       this.hotelApi.reportMaintenanceIssue({ roomId, description, priority, ...(assignedStaffId ? { assignedStaffId } : {}) }).subscribe({
         next: (response) => {
@@ -433,10 +469,10 @@ export abstract class PageBase implements OnInit, AfterViewInit {
             const status = document.createElement('span'); status.className = 'staff-status pending'; status.textContent = 'Open';
             card.append(meta, heading, room, status); grid.prepend(card);
           }
-          window.alert('Maintenance issue reported to the hotel server. The room status will be managed by the backend.');
+          this.notify('Maintenance issue reported to the hotel server. The room status will be managed by the backend.');
           form.reset();
         },
-        error: () => window.alert('The maintenance issue could not be reported. Check the room ID and staff permissions.')
+        error: () => this.notify('The maintenance issue could not be reported. Check the room ID and staff permissions.')
       });
       return;
     }
@@ -445,8 +481,8 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       event.preventDefault();
       const value = (selector: string) => form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selector)?.value?.trim() ?? '';
       this.hotelApi.createServiceRequest({ bookingReference: value('#booking-reference'), requestType: value('#service-type'), description: value('#request-description') }).subscribe({
-        next: () => { window.alert('Your service request was submitted to the hotel server.'); form.reset(); },
-        error: () => window.alert('The service request could not be submitted. Check the booking reference and confirm that the hotel API is running.')
+        next: () => { this.notify('Your service request was submitted to the hotel server.'); form.reset(); },
+        error: () => this.notify('The service request could not be submitted. Check the booking reference and confirm that the hotel API is running.')
       });
       return;
     }
@@ -458,15 +494,15 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const scheduledAt = form.querySelector<HTMLInputElement>('#cleaning-scheduled-at')?.value || '';
       const scheduledDate = new Date(scheduledAt);
       if (!Number.isInteger(roomId) || roomId <= 0 || !Number.isInteger(staffId) || staffId <= 0 || !scheduledAt || Number.isNaN(scheduledDate.getTime()) || scheduledDate.getTime() < Date.now() - 60_000) {
-        window.alert('Select a room, an assigned staff member, and a valid future cleaning date and time.');
+        this.notify('Select a room, an assigned staff member, and a valid future cleaning date and time.');
         return;
       }
       this.hotelApi.createCleaningTask({ roomId, staffId, scheduledAt: scheduledDate.toISOString() }).subscribe({
         next: (response) => {
-          window.alert(`Cleaning task #${response.data.taskId} was assigned successfully.`);
+          this.notify(`Cleaning task #${response.data.taskId} was assigned successfully.`);
           form.reset();
         },
-        error: () => window.alert('The cleaning task could not be assigned. Check the room, staff assignment, and admin API permissions.')
+        error: () => this.notify('The cleaning task could not be assigned. Check the room, staff assignment, and admin API permissions.')
       });
       return;
     }
@@ -477,7 +513,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const to = form.querySelector<HTMLInputElement>('#report-to')?.value ?? '';
       const reportType = form.querySelector<HTMLSelectElement>('#report-type')?.value as 'occupancy' | 'revenue' | 'bookings' | 'operations';
       const output = document.querySelector<HTMLElement>('#admin-report-results');
-      if (!from || !to || to < from) { window.alert('Choose a valid report date range.'); return; }
+      if (!from || !to || to < from) { this.notify('Choose a valid report date range.'); return; }
       if (output) output.textContent = 'Generating report…';
       this.hotelApi.getAdminReport({ from, to, reportType }).subscribe({
         next: (response) => {
@@ -521,9 +557,9 @@ export abstract class PageBase implements OnInit, AfterViewInit {
           const submit = form.querySelector<HTMLButtonElement>('.policy-save-btn');
           if (submit) submit.textContent = 'SAVE POLICY';
           this.loadAdminPolicies();
-          window.alert('Policy saved successfully on the hotel server.');
+          this.notify('Policy saved successfully on the hotel server.');
         },
-        error: () => window.alert('The policy could not be saved. Confirm that the admin API is running and that your account has permission.')
+        error: () => this.notify('The policy could not be saved. Confirm that the admin API is running and that your account has permission.')
       });
       return;
     }
@@ -533,8 +569,8 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const value = (selector: string) => form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selector)?.value?.trim() ?? '';
       const rating = Number(form.querySelector<HTMLInputElement>('input[name="rating"]:checked')?.value || 0);
       this.hotelApi.submitFeedback({ bookingReference: value('#booking-reference'), rating, comments: `${value('#feedback-title')}\n\n${value('#feedback-message')}` }).subscribe({
-        next: () => { window.alert('Thank you. Your feedback was submitted to the hotel server.'); form.reset(); },
-        error: () => window.alert('Your feedback could not be submitted. Verify the booking reference and confirm that the hotel API is running.')
+        next: () => { this.notify('Thank you. Your feedback was submitted to the hotel server.'); form.reset(); },
+        error: () => this.notify('Your feedback could not be submitted. Verify the booking reference and confirm that the hotel API is running.')
       });
       return;
     }
@@ -555,18 +591,18 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       try {
         const bookings = this.getBookings();
         bookings.push(booking);
-        if (!this.saveBookings(bookings)) { window.alert('The demo booking could not be saved in this browser.'); return; }
-        window.alert(`Your booking request has been saved in this browser.\n\nBooking Reference: ${booking.reference}\n\nThis is a front-end demo, not a server reservation.`);
+        if (!this.saveBookings(bookings)) { this.notify('The demo booking could not be saved in this browser.'); return; }
+        this.notify(`Your booking request has been saved in this browser.\n\nBooking Reference: ${booking.reference}\n\nThis is a front-end demo, not a server reservation.`);
         form.reset();
       } catch {
-        window.alert('The demo booking could not be saved in this browser.');
+        this.notify('The demo booking could not be saved in this browser.');
       }
       return;
     }
 
     // No backend request is sent from this standalone front-end build.
     event.preventDefault();
-    window.alert('The form is validated. It will submit to the Node.js API after the API endpoint is connected.');
+    this.notify('The form is validated. It will submit to the Node.js API after the API endpoint is connected.');
   }
 
   @HostListener('input', ['$event'])
@@ -603,27 +639,27 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const row = receptionCheckIn.closest('tr');
       const reference = row?.cells[0]?.textContent?.replace(/^#/, '').trim() ?? '';
       const documentReference = window.prompt('Enter the guest ID document reference after checking the physical ID:')?.trim() ?? '';
-      if (!reference || !documentReference) { window.alert('Check-in cancelled. A booking reference and ID document reference are required.'); return; }
+      if (!reference || !documentReference) { this.notify('Check-in cancelled. A booking reference and ID document reference are required.'); return; }
       if (!window.confirm('Confirm that you physically checked the guest ID and verified the booking details?')) return;
       this.hotelApi.getNationalities().subscribe({
         next: nationalities => {
           const choices = nationalities.data.map(item => `${item.nationalityId}: ${item.countryName}`).join('\n');
           const nationalityId = Number(window.prompt(`Enter the verified nationality ID from this list:\n${choices}`) ?? '');
-          if (!Number.isInteger(nationalityId) || !nationalities.data.some(item => item.nationalityId === nationalityId)) { window.alert('Check-in cancelled. Choose a nationality ID from the server list.'); return; }
+          if (!Number.isInteger(nationalityId) || !nationalities.data.some(item => item.nationalityId === nationalityId)) { this.notify('Check-in cancelled. Choose a nationality ID from the server list.'); return; }
           this.hotelApi.getBookingByReference(reference).subscribe({
             next: response => this.hotelApi.receptionistCheckIn(response.data.bookingId, { guestIdDocumentReference: documentReference, nationalityId }).subscribe({
               next: () => {
                 const statusCell = row?.cells[5];
                 if (statusCell) { statusCell.replaceChildren(); const tag = document.createElement('span'); tag.className = 'reception-status checked-in'; tag.textContent = 'Checked-in'; statusCell.appendChild(tag); }
                 receptionCheckIn.disabled = true;
-                window.alert('Guest check-in was recorded by the hotel server.');
+                this.notify('Guest check-in was recorded by the hotel server.');
               },
-              error: () => window.alert('The server rejected check-in. Verify the guest ID, booking status, and staff permissions.')
+              error: () => this.notify('The server rejected check-in. Verify the guest ID, booking status, and staff permissions.')
             }),
-            error: () => window.alert('Booking not found or unavailable. Check the booking reference and API connection.')
+            error: () => this.notify('Booking not found or unavailable. Check the booking reference and API connection.')
           });
         },
-        error: () => window.alert('Nationality list could not be loaded. No check-in was performed.')
+        error: () => this.notify('Nationality list could not be loaded. No check-in was performed.')
       });
       return;
     }
@@ -644,14 +680,14 @@ export abstract class PageBase implements OnInit, AfterViewInit {
                 const statusCell = row?.cells[5];
                 if (statusCell) { statusCell.replaceChildren(); const tag = document.createElement('span'); tag.className = 'reception-status checked-out'; tag.textContent = 'Checked-out'; statusCell.appendChild(tag); }
                 receptionCheckOut.disabled = true;
-                window.alert(`Checkout completed. Invoice #${result.data.invoice.invoiceId} was generated.`);
+                this.notify(`Checkout completed. Invoice #${result.data.invoice.invoiceId} was generated.`);
               },
-              error: () => window.alert('Checkout could not be completed. The booking or invoice state may have changed.')
+              error: () => this.notify('Checkout could not be completed. The booking or invoice state may have changed.')
             });
           },
-          error: () => window.alert('Checkout preview could not be loaded. No checkout was performed.')
+          error: () => this.notify('Checkout preview could not be loaded. No checkout was performed.')
         }),
-        error: () => window.alert('Booking not found or unavailable. Check the booking reference and API connection.')
+        error: () => this.notify('Booking not found or unavailable. Check the booking reference and API connection.')
       });
       return;
     }
@@ -662,8 +698,8 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       if (!Number.isInteger(taskId) || taskId <= 0) return;
       if (!window.confirm('Confirm that cleaning is complete and the required room inspection has passed? The backend will only release the room after this confirmation.')) return;
       this.hotelApi.completeCleaningTask(taskId, { inspectionPassed: true }).subscribe({
-        next: () => { window.alert('Cleaning task completed and inspection result recorded.'); this.loadAssignedCleaningTasks(); },
-        error: () => window.alert('The task could not be completed. The room will not be marked available.')
+        next: () => { this.notify('Cleaning task completed and inspection result recorded.'); this.loadAssignedCleaningTasks(); },
+        error: () => this.notify('The task could not be completed. The room will not be marked available.')
       });
       return;
     }
@@ -671,19 +707,19 @@ export abstract class PageBase implements OnInit, AfterViewInit {
     const roomDeleteButton = target.closest<HTMLButtonElement>('.room-delete-btn');
     if (roomDeleteButton) {
       const roomId = Number(roomDeleteButton.dataset['roomId'] || 0);
-      if (!roomId) { window.alert('This is sample room data. It can be managed after the room list is loaded from the API.'); return; }
+      if (!roomId) { this.notify('This is sample room data. It can be managed after the room list is loaded from the API.'); return; }
       if (!window.confirm('Deactivate this room? It will no longer be available for new bookings.')) return;
-      this.hotelApi.deactivateRoom(roomId).subscribe({ next: () => { window.alert('Room deactivated on the hotel server.'); this.loadAdminRooms(); }, error: () => window.alert('Room could not be deactivated. It may have an active booking or maintenance task.') });
+      this.hotelApi.deactivateRoom(roomId).subscribe({ next: () => { this.notify('Room deactivated on the hotel server.'); this.loadAdminRooms(); }, error: () => this.notify('Room could not be deactivated. It may have an active booking or maintenance task.') });
       return;
     }
     const roomEditLink = target.closest<HTMLAnchorElement>('.room-edit-btn');
     if (roomEditLink) {
       const roomId = Number(roomEditLink.dataset['roomId'] || 0);
-      if (!roomId) { window.alert('This is sample room data. Load the room list from the API before editing.'); return; }
+      if (!roomId) { this.notify('This is sample room data. Load the room list from the API before editing.'); return; }
       const form = document.querySelector<HTMLFormElement>('.add-room-form'); if (!form) return;
       this.hotelApi.getAdminRooms().subscribe({
         next: (response) => {
-          const room = response.data.find(item => item.roomId === roomId); if (!room) { window.alert('Room record was not found.'); return; }
+          const room = response.data.find(item => item.roomId === roomId); if (!room) { this.notify('Room record was not found.'); return; }
           form.dataset['roomId'] = String(room.roomId);
           const set = (selector: string, value: string) => { const field = form.querySelector<HTMLInputElement | HTMLSelectElement>(selector); if (field) field.value = value; };
           set('#new-room-number', room.roomNumber); set('#new-room-floor', String(room.floor)); set('#new-room-type', String(room.roomTypeId)); set('#new-room-status', room.status);
@@ -692,34 +728,44 @@ export abstract class PageBase implements OnInit, AfterViewInit {
           const submit = form.querySelector<HTMLButtonElement>('.save-room-btn'); if (submit) submit.textContent = 'UPDATE ROOM';
           form.scrollIntoView({ behavior: 'smooth', block: 'start' });
         },
-        error: () => window.alert('Room details could not be loaded from the server.')
+        error: () => this.notify('Room details could not be loaded from the server.')
+      });
+      return;
+    }
+    const staffResetButton = target.closest<HTMLButtonElement>('.staff-reset-btn');
+    if (staffResetButton) {
+      const staffId = Number(staffResetButton.dataset['staffId'] || 0);
+      if (!staffId || !window.confirm('Create a new temporary password for this employee? Their current password and sessions stop working.')) return;
+      this.hotelApi.resetStaffPassword(staffId).subscribe({
+        next: (r) => this.showSecret('New temporary password', 'Give this to the employee. It is shown only once.', r.data.temporaryPassword),
+        error: () => this.notify('Password could not be reset.')
       });
       return;
     }
     const staffDeactivateButton = target.closest<HTMLButtonElement>('.staff-delete-btn');
     if (staffDeactivateButton) {
       const staffId = Number(staffDeactivateButton.dataset['staffId'] || 0);
-      if (!staffId) { window.alert('This is sample staff data. It can be managed after the staff list is loaded from the API.'); return; }
+      if (!staffId) { this.notify('This is sample staff data. It can be managed after the staff list is loaded from the API.'); return; }
       if (!window.confirm('Deactivate this staff account?')) return;
-      this.hotelApi.updateStaff(staffId, { employmentStatus: 'Inactive' }).subscribe({ next: () => { window.alert('Staff account deactivated.'); this.loadAdminStaff(); }, error: () => window.alert('Staff account could not be deactivated.') });
+      this.hotelApi.updateStaff(staffId, { employmentStatus: 'Inactive' }).subscribe({ next: () => { this.notify('Staff account deactivated.'); this.loadAdminStaff(); }, error: () => this.notify('Staff account could not be deactivated.') });
       return;
     }
     const staffEditButton = target.closest<HTMLButtonElement>('.staff-edit-btn');
     if (staffEditButton) {
       const staffId = Number(staffEditButton.dataset['staffId'] || 0);
-      if (!staffId) { window.alert('This is sample staff data. Load staff records from the API before editing.'); return; }
+      if (!staffId) { this.notify('This is sample staff data. Load staff records from the API before editing.'); return; }
       const form = document.querySelector<HTMLFormElement>('.staff-add-form'); if (!form) return;
       this.hotelApi.getStaff().subscribe({
         next: (response) => {
-          const staff = response.data.find(item => item.staffId === staffId); if (!staff) { window.alert('Staff record was not found.'); return; }
-          const [department, position] = staff.role.split(' / '); form.dataset['staffId'] = String(staff.staffId);
+          const staff = response.data.find(item => item.staffId === staffId); if (!staff) { this.notify('Staff record was not found.'); return; }
+          const department = departmentForRole(staff.role); const position = staff.position ?? ''; form.dataset['staffId'] = String(staff.staffId);
           const set = (selector: string, value: string) => { const field = form.querySelector<HTMLInputElement | HTMLSelectElement>(selector); if (field) field.value = value; };
-          set('#staff-full-name', staff.fullName); set('#staff-email-address', staff.email); set('#staff-phone-number', staff.phone); set('#staff-department', department || staff.role); set('#staff-position', position || ''); set('#staff-employment-status', staff.employmentStatus);
+          set('#staff-full-name', staff.fullName); set('#staff-email-address', staff.email); set('#staff-phone-number', staff.phone); set('#staff-department', department); set('#staff-position', position || ''); set('#staff-employment-status', staff.employmentStatus);
           const heading = document.querySelector<HTMLElement>('.staff-form-heading h2'); if (heading) heading.textContent = 'Edit Employee';
           const submit = form.querySelector<HTMLButtonElement>('.staff-submit-btn'); if (submit) submit.textContent = 'UPDATE EMPLOYEE';
           form.scrollIntoView({ behavior: 'smooth', block: 'start' });
         },
-        error: () => window.alert('Staff details could not be loaded from the server.')
+        error: () => this.notify('Staff details could not be loaded from the server.')
       });
       return;
     }
@@ -730,10 +776,10 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const currentStatus = staffServiceAction.dataset['status'] || 'Pending';
       const statusOptions: RequestStatus[] = ['Pending', 'Assigned', 'InProgress', 'Completed'];
       const selectedStatus = window.prompt(`Update your assigned request (${statusOptions.join(', ')}):`, currentStatus);
-      if (!selectedStatus || !statusOptions.includes(selectedStatus as RequestStatus) || !Number.isInteger(requestId) || requestId <= 0) { window.alert('No valid service-request update was submitted.'); return; }
+      if (!selectedStatus || !statusOptions.includes(selectedStatus as RequestStatus) || !Number.isInteger(requestId) || requestId <= 0) { this.notify('No valid service-request update was submitted.'); return; }
       this.hotelApi.updateServiceRequest(requestId, { status: selectedStatus as RequestStatus }).subscribe({
-        next: () => { window.alert('Your assigned service request was updated.'); this.loadAssignedServiceRequests(); },
-        error: () => window.alert('The request could not be updated. The server may require that it is assigned to your account.')
+        next: () => { this.notify('Your assigned service request was updated.'); this.loadAssignedServiceRequests(); },
+        error: () => this.notify('The request could not be updated. The server may require that it is assigned to your account.')
       });
       return;
     }
@@ -746,7 +792,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const currentStatus = currentStatusText === 'In Progress' ? 'InProgress' : currentStatusText;
       const statusOptions: RequestStatus[] = ['Pending', 'Assigned', 'InProgress', 'Completed', 'Cancelled'];
       const selectedStatus = window.prompt(`Set service request status (${statusOptions.join(', ')}):`, currentStatus);
-      if (!selectedStatus || !statusOptions.includes(selectedStatus as RequestStatus)) { window.alert('No valid service-request status was selected.'); return; }
+      if (!selectedStatus || !statusOptions.includes(selectedStatus as RequestStatus)) { this.notify('No valid service-request status was selected.'); return; }
       const existingStaffMatch = row?.cells[5]?.textContent?.match(/Staff #([0-9]+)/);
       const existingStaffId = existingStaffMatch ? Number(existingStaffMatch[1]) : null;
       this.hotelApi.getStaff().subscribe({
@@ -756,13 +802,13 @@ export abstract class PageBase implements OnInit, AfterViewInit {
           const staffInput = window.prompt(`Enter an active staff ID, or 0 to unassign:\n${staffList}`, existingStaffId ? String(existingStaffId) : '');
           if (staffInput === null) return;
           const assignedStaffId = staffInput.trim() === '' ? existingStaffId : Number(staffInput);
-          if (assignedStaffId !== null && assignedStaffId !== 0 && (!Number.isInteger(assignedStaffId) || !activeStaff.some(staff => staff.staffId === assignedStaffId))) { window.alert('Choose an active staff ID from the server list.'); return; }
+          if (assignedStaffId !== null && assignedStaffId !== 0 && (!Number.isInteger(assignedStaffId) || !activeStaff.some(staff => staff.staffId === assignedStaffId))) { this.notify('Choose an active staff ID from the server list.'); return; }
           this.hotelApi.updateServiceRequest(requestId, { status: selectedStatus as RequestStatus, assignedStaffId: assignedStaffId === 0 ? null : assignedStaffId }).subscribe({
-            next: () => { window.alert('Service request updated on the hotel server.'); this.loadAdminServiceRequests(); },
-            error: () => window.alert('Service request update failed. Check staff permissions and API connection.')
+            next: () => { this.notify('Service request updated on the hotel server.'); this.loadAdminServiceRequests(); },
+            error: () => this.notify('Service request update failed. Check staff permissions and API connection.')
           });
         },
-        error: () => window.alert('Active staff list could not be loaded. The service request was not changed.')
+        error: () => this.notify('Active staff list could not be loaded. The service request was not changed.')
       });
       return;
     }
@@ -772,9 +818,9 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const issueId = Number(maintenanceAction.dataset['issueId']);
       const statusOptions: IssueStatus[] = ['Open', 'Assigned', 'InProgress', 'Resolved', 'Closed'];
       const selectedStatus = window.prompt(`Set issue status (${statusOptions.join(', ')}):`, maintenanceAction.dataset['status'] || 'Open');
-      if (!selectedStatus || !statusOptions.includes(selectedStatus as IssueStatus)) { window.alert('No valid maintenance status was selected.'); return; }
+      if (!selectedStatus || !statusOptions.includes(selectedStatus as IssueStatus)) { this.notify('No valid maintenance status was selected.'); return; }
       const priority = window.prompt('Priority (Low, Medium, High):', maintenanceAction.dataset['priority'] || 'Medium')?.trim() ?? '';
-      if (!['Low', 'Medium', 'High'].includes(priority)) { window.alert('Select Low, Medium, or High priority.'); return; }
+      if (!['Low', 'Medium', 'High'].includes(priority)) { this.notify('Select Low, Medium, or High priority.'); return; }
       const existingAssignedId = Number(maintenanceAction.dataset['assignedStaffId'] || 0) || null;
       this.hotelApi.getStaff().subscribe({
         next: staffResponse => {
@@ -783,13 +829,13 @@ export abstract class PageBase implements OnInit, AfterViewInit {
           const staffInput = window.prompt(`Enter an active maintenance staff ID, or 0 to unassign:\n${staffList}`, existingAssignedId ? String(existingAssignedId) : '');
           if (staffInput === null) return;
           const assignedStaffId = staffInput.trim() === '' ? existingAssignedId : Number(staffInput);
-          if (assignedStaffId !== null && assignedStaffId !== 0 && (!Number.isInteger(assignedStaffId) || !maintenanceStaff.some(staff => staff.staffId === assignedStaffId))) { window.alert('Choose an active maintenance staff ID from the server list.'); return; }
+          if (assignedStaffId !== null && assignedStaffId !== 0 && (!Number.isInteger(assignedStaffId) || !maintenanceStaff.some(staff => staff.staffId === assignedStaffId))) { this.notify('Choose an active maintenance staff ID from the server list.'); return; }
           this.hotelApi.updateMaintenanceIssue(issueId, { status: selectedStatus as IssueStatus, priority, assignedStaffId: assignedStaffId === 0 ? null : assignedStaffId }).subscribe({
-            next: () => { window.alert('Maintenance issue updated on the hotel server.'); this.loadAdminMaintenanceIssues(); },
-            error: () => window.alert('Maintenance update failed. Check staff permissions and API connection.')
+            next: () => { this.notify('Maintenance issue updated on the hotel server.'); this.loadAdminMaintenanceIssues(); },
+            error: () => this.notify('Maintenance update failed. Check staff permissions and API connection.')
           });
         },
-        error: () => window.alert('Maintenance staff list could not be loaded. The issue was not changed.')
+        error: () => this.notify('Maintenance staff list could not be loaded. The issue was not changed.')
       });
       return;
     }
@@ -812,7 +858,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
       const policyId = Number(policyEditButton.dataset['policyId'] || 0);
       const card = policyEditButton.closest<HTMLElement>('.policy-card');
       const form = document.querySelector<HTMLFormElement>('.policy-form');
-      if (!form || !card || policyId <= 0) { window.alert('This is sample policy content. Load policies from the admin API before editing it.'); return; }
+      if (!form || !card || policyId <= 0) { this.notify('This is sample policy content. Load policies from the admin API before editing it.'); return; }
       const title = card.querySelector('h3')?.textContent?.trim() ?? '';
       const category = card.querySelector('.policy-category')?.textContent?.trim() ?? '';
       const description = card.querySelector('p')?.textContent?.trim() ?? '';
@@ -988,10 +1034,10 @@ export abstract class PageBase implements OnInit, AfterViewInit {
             }
             document.getElementById('invoice-preview')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           },
-          error: () => window.alert('No invoice was found for this booking. An invoice is generated after successful checkout.')
+          error: () => this.notify('No invoice was found for this booking. An invoice is generated after successful checkout.')
         });
       },
-      error: () => window.alert('Booking not found. Check the booking reference and try again.')
+      error: () => this.notify('Booking not found. Check the booking reference and try again.')
     });
   }
 
@@ -1093,17 +1139,17 @@ export abstract class PageBase implements OnInit, AfterViewInit {
           managementBody.replaceChildren();
           if (!response.data.length) this.renderTableMessage(managementBody, 7, 'No staff records found.');
           response.data.forEach(staff => {
-            const [department, position] = staff.role.split(' / '); const row = document.createElement('tr');
+            const department = departmentForRole(staff.role); const position = staff.position; const row = document.createElement('tr');
             [staff.fullName, staff.email, department || staff.role, position || '—', 'Not tracked in ERD'].forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell); });
             const statusCell = document.createElement('td'); const status = document.createElement('span'); status.className = `staff-status ${staff.employmentStatus.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`; status.textContent = staff.employmentStatus; statusCell.appendChild(status); row.appendChild(statusCell);
-            const actions = document.createElement('td'); const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'staff-edit-btn'; edit.textContent = 'Edit'; edit.dataset['staffId'] = String(staff.staffId); const deactivate = document.createElement('button'); deactivate.type = 'button'; deactivate.className = 'staff-delete-btn'; deactivate.textContent = 'Deactivate'; deactivate.dataset['staffId'] = String(staff.staffId); actions.append(edit, deactivate); row.appendChild(actions); managementBody.appendChild(row);
+            const actions = document.createElement('td'); const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'staff-edit-btn'; edit.textContent = 'Edit'; edit.dataset['staffId'] = String(staff.staffId); const deactivate = document.createElement('button'); deactivate.type = 'button'; deactivate.className = 'staff-delete-btn'; deactivate.textContent = 'Deactivate'; deactivate.dataset['staffId'] = String(staff.staffId); const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'staff-reset-btn'; reset.textContent = 'Reset password'; reset.dataset['staffId'] = String(staff.staffId); actions.append(edit, reset, deactivate); row.appendChild(actions); managementBody.appendChild(row);
           });
         }
         if (overviewBody) {
           overviewBody.replaceChildren();
           if (!response.data.length) this.renderTableMessage(overviewBody, 6, 'No staff records found.');
           response.data.slice(0, 5).forEach(staff => {
-            const [department, position] = staff.role.split(' / '); const row = document.createElement('tr');
+            const department = departmentForRole(staff.role); const position = staff.position; const row = document.createElement('tr');
             [`#ST-${staff.staffId}`, staff.fullName, department || staff.role, position || '—', '—'].forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell); });
             const statusCell = document.createElement('td'); const tag = document.createElement('span'); tag.className = `admin-status ${staff.employmentStatus.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`; tag.textContent = staff.employmentStatus; statusCell.appendChild(tag); row.appendChild(statusCell); overviewBody.appendChild(row);
           });
@@ -1454,6 +1500,8 @@ export abstract class PageBase implements OnInit, AfterViewInit {
   }
 
   private loadAssignedCleaningTasks(): void {
+    const roles = (this.authSession.currentUser?.roles ?? []).map(r => r.toLowerCase());
+    if (!roles.some(r => ['housekeeping', 'staff', 'admin'].includes(r))) return;
     const tbody = document.querySelector<HTMLTableSectionElement>('#tasks table tbody');
     if (!tbody) return;
     this.hotelApi.getAssignedCleaningTasks().subscribe({
@@ -1465,7 +1513,7 @@ export abstract class PageBase implements OnInit, AfterViewInit {
         response.data.forEach(task => {
           const row = document.createElement('tr');
           const statusText = task.status === 'InProgress' ? 'In Progress' : task.status;
-          const values = [`#TK-${task.taskId}`, 'Room cleaning / assigned task', `Room #${task.roomId}`, 'As assigned', new Date(task.scheduledAt).toLocaleString()];
+          const values = [`#TK-${task.taskId}`, 'Room cleaning / assigned task', task.roomNumber ? `Room ${task.roomNumber}` : `Room #${task.roomId}`, 'As assigned', new Date(task.scheduledAt).toLocaleString()];
           values.forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell); });
           const statusCell = document.createElement('td'); const status = document.createElement('span');
           const statusClass = statusText === 'In Progress' ? 'progress' : statusText.toLowerCase();

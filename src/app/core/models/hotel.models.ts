@@ -39,12 +39,14 @@ export interface Staff {
   email: string;
   phone: string;
   role: string;
+  position?: string | null;
   employmentStatus: string;
 }
 
 export interface CleaningTask {
   taskId: Id;
   roomId: Id;
+  roomNumber?: string;
   staffId: Id;
   scheduledAt: IsoDateTime;
   completedAt: IsoDateTime | null;

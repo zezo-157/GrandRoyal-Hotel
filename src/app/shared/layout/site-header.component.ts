@@ -29,6 +29,7 @@ import { ANNOUNCEMENT, PORTAL_LINKS, PUBLIC_LINKS, portalFor } from './nav.confi
           <div class="nav-auth">
             @if (loggedIn()) {
               <a class="nav-login" routerLink="/guest-dashboard">ACCOUNT</a>
+              <a class="nav-login" routerLink="/change-password">PASSWORD</a>
               <a class="nav-register logout-link" href="/login" (click)="logout($event)">LOG OUT</a>
             } @else {
               <a class="nav-login" routerLink="/login" queryParamsHandling="preserve">LOGIN</a>

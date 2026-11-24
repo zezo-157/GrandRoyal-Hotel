@@ -34,6 +34,8 @@ export class Staff {
   @Column({ length: 255, select: false }) passwordHash!: string;
   /** Admin | Receptionist | Housekeeping | Maintenance | Staff */
   @Column({ length: 60 }) role!: string;
+  /** Not in the ERD: job title shown in the staff screens (the form has a free-text "position"). */
+  @Column({ type: 'varchar', length: 120, nullable: true }) position!: string | null;
   @Column({ length: 40 }) employmentStatus!: string;
 }
 

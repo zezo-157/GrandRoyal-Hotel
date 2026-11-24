@@ -58,7 +58,7 @@ export interface CreateCleaningTaskCommand { roomId: ApiId; staffId: ApiId; sche
 export interface CompleteCleaningTaskCommand { inspectionPassed: boolean; }
 export interface CreateRoomCommand { roomNumber: string; floor: number; status: RoomStatus; roomTypeId: ApiId; }
 export interface UpdateRoomTypePriceCommand { basePrice: number; }
-export interface CreateStaffCommand { fullName: string; email: string; phone: string; role: string; employmentStatus: string; }
+export interface CreateStaffCommand { fullName: string; email: string; phone: string; role: string; position?: string; employmentStatus: string; }
 export interface UpdateStaffCommand extends Partial<CreateStaffCommand> {}
 export interface ChatMessageCommand { conversationId?: ApiId; messageText: string; }
 export interface ChatMessageResult { conversationId: ApiId; message: { messageId: ApiId; senderType: string; messageText: string; sentAt: string }; }

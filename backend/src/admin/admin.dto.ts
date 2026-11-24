@@ -28,6 +28,7 @@ export class CreateStaffDto {
   @Transform(cleanEmail) @IsEmail() @MaxLength(254) email!: string;
   @Transform(clean) @Matches(/^[+0-9][0-9\s\-()]{6,38}$/, { message: 'phone must be a valid phone number' }) phone!: string;
   @IsIn(STAFF_ROLES as unknown as string[]) role!: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120) position?: string;
   @IsIn(EMPLOYMENT as unknown as string[]) employmentStatus!: string;
 }
 export class UpdateStaffDto {
@@ -35,6 +36,7 @@ export class UpdateStaffDto {
   @IsOptional() @Transform(cleanEmail) @IsEmail() @MaxLength(254) email?: string;
   @IsOptional() @Transform(clean) @Matches(/^[+0-9][0-9\s\-()]{6,38}$/) phone?: string;
   @IsOptional() @IsIn(STAFF_ROLES as unknown as string[]) role?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120) position?: string;
   @IsOptional() @IsIn(EMPLOYMENT as unknown as string[]) employmentStatus?: string;
 }
 

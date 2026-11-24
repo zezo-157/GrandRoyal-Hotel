@@ -8266,3 +8266,159 @@ button.invoice-view-btn:disabled {
     cursor: not-allowed;
     opacity: .5;
 }
+
+
+/* =====================================================================
+   POLISH LAYER — same dark / gold identity, tighter and more professional.
+   Everything below overrides earlier rules on purpose; keep it last.
+   ===================================================================== */
+:root {
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --success: #2f7d4f;
+    --danger: #b3463f;
+    --warning: #b7791f;
+    --info: #34527b;
+    --ink: #1b1a17;
+    --paper: #fffdf8;
+    --line: #e9e3d8;
+    --shadow-sm: 0 1px 2px rgb(20 16 8 / .06), 0 2px 8px rgb(20 16 8 / .05);
+    --shadow-md: 0 10px 30px rgb(20 16 8 / .12);
+    --ring: 0 0 0 3px rgb(198 161 91 / .45);
+}
+
+::selection { background: var(--gold); color: #111; }
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* ---- accessible focus everywhere (keyboard only) ---- */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+    border-radius: 2px;
+}
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- header: one height for every action, perfectly centred ---- */
+.navbar { min-height: 92px; }
+.navbar > * { align-self: center; }
+.nav-auth { align-items: center; margin-left: 0; }
+.nav-auth a, .nav-cta { min-height: 44px; padding: 0 20px; line-height: 1; margin: 0; }
+.nav-auth a { min-width: 0; }
+.site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--border); backdrop-filter: saturate(1.2); }
+.announcement { letter-spacing: 2px; }
+
+/* ---- buttons ---- */
+.gold-button, .nav-cta, .auth-submit, .outline-button, .ghost-button {
+    transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), transform .2s var(--ease), box-shadow .25s var(--ease);
+}
+.gold-button:hover, .nav-cta:hover, .auth-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgb(198 161 91 / .28); }
+.gold-button:active, .nav-cta:active, .auth-submit:active { transform: translateY(0); box-shadow: none; }
+button:disabled, .auth-submit:disabled { opacity: .55; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+a.auth-submit { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.ghost-button {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px;
+    border: 1px solid var(--gold); background: transparent; color: var(--gold);
+    font-size: 11px; font-weight: 700; letter-spacing: 1.3px; cursor: pointer;
+}
+.ghost-button:hover { background: var(--gold); color: #111; }
+
+/* ---- forms ---- */
+.auth-group input, .auth-group select, .auth-group textarea,
+form input:not([type=checkbox]):not([type=radio]), form select, form textarea { transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+form input:not([type=checkbox]):not([type=radio]):focus, form select:focus, form textarea:focus { border-color: var(--gold); box-shadow: var(--ring); outline: none; }
+.field-error { display: block; margin-top: 6px; color: var(--danger); font-size: 12px; }
+.form-note { padding: 12px 14px; margin: 0 0 14px; font-size: 13px; border-left: 3px solid; background: rgb(0 0 0 / .04); }
+.form-note-success { color: var(--success); border-color: var(--success); background: rgb(47 125 79 / .08); }
+.form-note-error { color: var(--danger); border-color: var(--danger); background: rgb(179 70 63 / .08); }
+
+/* ---- cards: calm elevation + gentle lift ---- */
+.admin-stat-card, .staff-stat-card, .dashboard-stat-card, .history-stat-card, .booking-stat-card, .request-stat-card,
+.room-card, .reservation-card, .history-booking-card, .hotel-service-card, .policy-card, .maintenance-card, .value-card,
+.admin-content-card, .staff-content-card, .reception-tool-card, .rooms-list-card {
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease);
+}
+.admin-stat-card, .staff-stat-card, .dashboard-stat-card, .history-stat-card, .booking-stat-card, .request-stat-card { box-shadow: var(--shadow-sm); }
+.admin-stat-card:hover, .staff-stat-card:hover, .dashboard-stat-card:hover, .history-stat-card:hover,
+.room-card:hover, .reservation-card:hover, .history-booking-card:hover, .hotel-service-card:hover, .policy-card:hover, .value-card:hover {
+    transform: translateY(-3px); box-shadow: var(--shadow-md);
+}
+.room-card img, .room-card-image img { transition: transform .8s var(--ease); }
+.room-card:hover img { transform: scale(1.04); }
+
+/* ---- tables: readable, scroll on small screens, quiet hover ---- */
+.admin-table-scroll, .staff-table-scroll, .room-management-table-scroll, .requests-table-scroll, .booking-table-wrapper,
+.invoice-table-wrapper, .reception-table-wrapper, .staff-table-wrapper, .room-management-table-wrapper, .requests-table-wrapper,
+.service-admin-table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-sm); }
+table { border-collapse: collapse; width: 100%; }
+table thead th { position: sticky; top: 0; z-index: 1; background: #f6f1e6; color: #6d6659; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 700; white-space: nowrap; }
+table th, table td { padding: 14px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+table tbody tr { transition: background .15s ease; }
+table tbody tr:hover { background: rgb(198 161 91 / .07); }
+table tbody tr:last-child td { border-bottom: 0; }
+table td button { margin: 2px 4px 2px 0; }
+
+/* ---- status badges: one shape, semantic colour ---- */
+.staff-status, .admin-status, .booking-status, .history-status, .reservation-status, .request-status, .service-status,
+.invoice-status, .reception-status, .room-admin-status, .profile-status, .modify-booking-status {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: .6px; white-space: nowrap; line-height: 1.4;
+}
+.staff-status::before, .admin-status::before, .booking-status::before, .history-status::before, .reservation-status::before,
+.request-status::before, .service-status::before, .invoice-status::before, .reception-status::before, .room-admin-status::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+}
+.staff-edit-btn, .staff-delete-btn, .staff-reset-btn, .room-edit-btn, .room-delete-btn, .policy-edit-btn, .task-complete-btn {
+    border-radius: 2px; transition: filter .2s ease, transform .15s ease;
+}
+.staff-edit-btn:hover, .staff-delete-btn:hover, .staff-reset-btn:hover, .room-edit-btn:hover, .room-delete-btn:hover { filter: brightness(.95); transform: translateY(-1px); }
+.staff-reset-btn { padding: 8px 11px; border: none; cursor: pointer; font-size: 11px; margin: 2px; background: #f4ecd9; color: #7a5d1c; }
+
+/* ---- toasts (replace alert()) ---- */
+#toast-host { position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+.toast {
+    pointer-events: auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+    padding: 14px 16px; background: #1b1a17; color: var(--cream); border: 1px solid var(--border); border-left: 4px solid var(--gold);
+    box-shadow: 0 14px 38px rgb(0 0 0 / .35); font-size: 14px; line-height: 1.5;
+    animation: toast-in .35s var(--ease) both;
+}
+.toast-success { border-left-color: #4caf7a; }
+.toast-error { border-left-color: #e0645b; }
+.toast button { flex: none; background: none; border: 0; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.toast button:hover { color: var(--gold-light); }
+.toast-out { animation: toast-out .25s ease both; }
+@keyframes toast-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(24px); } }
+
+/* ---- one-time secret dialog ---- */
+.secret-dialog { border: 1px solid var(--gold); background: #1b1a17; color: var(--cream); padding: 28px; width: min(460px, calc(100vw - 32px)); margin: auto; box-shadow: 0 24px 70px rgb(0 0 0 / .5); }
+.secret-dialog::backdrop { background: rgb(0 0 0 / .62); backdrop-filter: blur(3px); }
+.secret-dialog h3 { color: var(--gold-light); font-size: 24px; margin-bottom: 8px; }
+.secret-dialog p { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+.secret-dialog code { display: block; padding: 16px; margin-bottom: 20px; background: #0d0d0c; border: 1px dashed var(--gold); color: var(--gold-light); font-size: 18px; letter-spacing: 1px; text-align: center; user-select: all; word-break: break-all; }
+.secret-actions { display: flex; gap: 12px; justify-content: flex-end; }
+
+/* ---- loading skeleton helper + empty rows ---- */
+td[colspan] { text-align: center; color: #8a8377; font-style: italic; padding: 28px 16px; }
+
+/* ---- smoother, calmer sections ---- */
+section { scroll-margin-top: 110px; }
+img { height: auto; }
+.hero-content { padding-block: 72px; }
+
+/* ---- small screens ---- */
+@media (max-width: 760px) {
+    .navbar { min-height: 76px; }
+    table th, table td { padding: 11px 12px; font-size: 13px; }
+    #toast-host { top: 12px; right: 12px; }
+    .secret-actions { flex-direction: column-reverse; }
+    .secret-actions > * { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+    .site-header, .announcement, footer, .chatbot-launcher, .chatbot-panel, #toast-host { display: none !important; }
+    body { background: #fff; color: #000; }
+}

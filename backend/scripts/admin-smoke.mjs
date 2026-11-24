@@ -75,7 +75,8 @@ ok('new staff can log in with temp password as Housekeeping', (r = await loginRa
 ok('listing never shows temp password again', !JSON.stringify((await call('GET', '/admin/staff', null, ad.t)).json).includes(pw));
 ok('duplicate email -> 409; guest email -> 409', (r = await mk('a')).status === 409 && r.json.code === 'EMAIL_IN_USE' && (await mk('b', { email: 'guest@x.com' })).status === 409);
 ok('bad role / bad status / bad phone -> 400', (await mk('c', { role: 'Guest' })).status === 400 && (await mk('c', { employmentStatus: 'Gone' })).status === 400 && (await mk('c', { phone: 'abc' })).status === 400);
-ok('update name/role', (r = await call('PATCH', `/admin/staff/${sa.staffId}`, { fullName: 'Test Renamed', role: 'Maintenance' }, ad.t)).status === 200 && r.json.data.role === 'Maintenance' && r.json.data.fullName === 'Test Renamed');
+ok('update name/role/position', (r = await call('PATCH', `/admin/staff/${sa.staffId}`, { fullName: 'Test Renamed', role: 'Maintenance', position: 'Senior Technician' }, ad.t)).status === 200 && r.json.data.role === 'Maintenance' && r.json.data.fullName === 'Test Renamed' && r.json.data.position === 'Senior Technician');
+ok('create keeps position', (r = await mk('p', { position: 'Floor Supervisor' })).status === 201 && r.json.data.position === 'Floor Supervisor');
 ok('email taken by another -> 409', (await call('PATCH', `/admin/staff/${sa.staffId}`, { email: 'admin@x.com' }, ad.t)).status === 409);
 // deactivation kills login + sessions
 const sess = (await loginRaw('a@admintest.com', pw)).json.data;

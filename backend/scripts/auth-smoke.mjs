@@ -1,6 +1,10 @@
 // Quick check of the auth endpoints. Needs the API running with a seeded DB:  npm run seed && npm start  (then in another terminal)  npm run test:auth
 // Start the API with AUTH_RATE_LIMIT=1000 or the login-rate limiter (10/min) will stop the test.
+import { createRequire } from 'node:module';
+const { Client } = createRequire(import.meta.url)('pg');
 const B = 'http://localhost:3000/api';
+// repeatable: remove the guests this script registers
+{ const db = new Client({ connectionString: process.env.DATABASE_URL ?? 'postgresql://hotel:hotel@localhost:5432/hotel' }); await db.connect(); await db.query("DELETE FROM refresh_token WHERE guest_id IN (SELECT guest_id FROM guest WHERE email IN ('test.user@example.com','a@b.com'))"); await db.query("DELETE FROM guest WHERE email IN ('test.user@example.com','a@b.com')"); await db.end(); }
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log((cond ? 'PASS' : 'FAIL') + '  ' + name + (cond ? '' : '  ' + extra)); };
 const call = async (path, { method = 'POST', body, cookie, token } = {}) => {

@@ -89,6 +89,9 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - Limits: 20 history messages sent, 4 tool rounds per message, 1000 chars per message, 300 messages per conversation; any model/network error returns the fallback reply.
 - Check it (fake model, no internet): API running with `LLM_BASE_URL=http://localhost:4999 LLM_MODEL=fake AUTH_RATE_LIMIT=1000 WRITE_RATE_LIMIT=1000 CHAT_RATE_LIMIT=1000`, then `npm run test:chatbot`.
 
+## All checks (run on a real PostgreSQL)
+`npm run test:auth` (default limits) then, with the API started as `AUTH_RATE_LIMIT=1000 WRITE_RATE_LIMIT=1000 CHAT_RATE_LIMIT=1000`: `test:catalog`, `test:booking` (about 100 s: waits for the expiry job), `test:changes`, `test:reception`, `test:staffops`, `test:services`, `test:admin`, `test:reset` (needs no SMTP and the log at `/tmp/api.log`), `test:chatbot` (needs `LLM_BASE_URL=http://localhost:4999 LLM_MODEL=fake`). Last full run: all passed (31, 40, 63, 42, 35, 48, 40, 63, 15, 30).
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.
