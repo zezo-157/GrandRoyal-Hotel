@@ -14,6 +14,12 @@ export const config = () => ({
   paymentProvider: process.env.PAYMENT_PROVIDER ?? 'mock',
   paymentSigningSecret: process.env.PAYMENT_SIGNING_SECRET ?? 'dev-only-payment-signing-secret-change-me',
   pendingHoldMinutes: Number(process.env.PENDING_HOLD_MINUTES ?? 30),
+  smtpHost: process.env.SMTP_HOST ?? '',
+  smtpPort: Number(process.env.SMTP_PORT ?? 587),
+  smtpUser: process.env.SMTP_USER ?? '',
+  smtpPass: process.env.SMTP_PASS ?? '',
+  mailFrom: process.env.MAIL_FROM ?? 'Grand Royal Hotel <no-reply@grandroyal.local>',
+  resetTokenMinutes: Number(process.env.RESET_TOKEN_MINUTES ?? 30),
   taxRate: Number(process.env.TAX_RATE ?? 0.14),
 });
 export type AppConfig = ReturnType<typeof config>;
@@ -27,5 +33,6 @@ export function assertSafeConfig(c: AppConfig): void {
   if (!c.cookieSecure) problems.push('COOKIE_SECURE must be true (HTTPS)');
   if (c.dbSync) problems.push('DB_SYNC must be false (use migrations)');
   if (c.paymentProvider === 'mock') problems.push('PAYMENT_PROVIDER=mock is for testing only');
+  if (!c.smtpHost) problems.push('SMTP_HOST must be set (password reset emails)');
   if (problems.length) throw new Error('Unsafe production configuration:\n - ' + problems.join('\n - '));
 }

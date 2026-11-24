@@ -14,7 +14,8 @@
     "test:reception": "node scripts/reception-smoke.mjs",
     "test:staffops": "node scripts/staff-ops-smoke.mjs",
     "test:services": "node scripts/guest-services-smoke.mjs",
-    "test:admin": "node scripts/admin-smoke.mjs"
+    "test:admin": "node scripts/admin-smoke.mjs",
+    "test:reset": "node scripts/reset-smoke.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.11",
@@ -30,6 +31,7 @@
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
     "helmet": "^8.3.0",
+    "nodemailer": "^10.6.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
@@ -42,6 +44,7 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
+    "@types/nodemailer": "^8.0.2",
     "typescript": "^5.9.3"
   },
   "private": true

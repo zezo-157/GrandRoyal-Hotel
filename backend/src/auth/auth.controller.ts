@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import { Request, Response, CookieOptions } from 'express';
 import { AppConfig } from '../app.config';
-import { ChangePasswordDto, ForgotPasswordDto, LoginDto, RegisterDto } from './auth.dto';
+import { ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto, LoginDto, RegisterDto } from './auth.dto';
 import { AuthService, SessionWithRefresh } from './auth.service';
 import { Principal } from './auth.types';
 import { CurrentUser, Public } from './decorators';
@@ -37,6 +37,11 @@ export class AuthController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
     await this.auth.logout(req.cookies?.[COOKIE_NAME]);
     res.clearCookie(COOKIE_NAME, this.cookieOptions());
+  }
+
+  @Public() @Throttle(STRICT) @Post('reset-password') @HttpCode(204)
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<void> {
+    await this.auth.resetPassword(dto);
   }
 
   @Public() @Throttle(STRICT) @Post('forgot-password') @HttpCode(202)

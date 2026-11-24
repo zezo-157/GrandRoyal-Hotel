@@ -2,11 +2,13 @@ import { ConflictException, Injectable, Logger, UnauthorizedException, BadReques
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
-import { Repository } from 'typeorm';
+import { createHash, randomBytes } from 'node:crypto';
+import { IsNull, Repository } from 'typeorm';
+import { MailService } from '../mail/mail.service';
 import { AppConfig } from '../app.config';
-import { Guest, Nationality, Staff } from '../database/entities';
+import { Guest, Nationality, PasswordResetToken, Staff } from '../database/entities';
 import { Role } from '../database/enums';
-import { ChangePasswordDto, ForgotPasswordDto, LoginDto, RegisterDto } from './auth.dto';
+import { ChangePasswordDto, ForgotPasswordDto, LoginDto, RegisterDto, ResetPasswordDto } from './auth.dto';
 import { AuthSession, Principal } from './auth.types';
 import { TokenService } from './token.service';
 
@@ -24,7 +26,9 @@ export class AuthService {
     @InjectRepository(Guest) private readonly guests: Repository<Guest>,
     @InjectRepository(Staff) private readonly staff: Repository<Staff>,
     @InjectRepository(Nationality) private readonly nationalities: Repository<Nationality>,
+    @InjectRepository(PasswordResetToken) private readonly resets: Repository<PasswordResetToken>,
     private readonly tokens: TokenService,
+    private readonly mail: MailService,
     private readonly cfg: ConfigService<AppConfig, true>,
   ) {}
 
@@ -62,10 +66,36 @@ export class AuthService {
     if (rawToken) await this.tokens.revoke(rawToken);
   }
 
-  /** Always answers the same way. No email service is connected yet, so it only logs the request. */
+  /** Always answers the same way (never reveals whether the email exists). Emails a single-use link. */
   async forgotPassword(dto: ForgotPasswordDto): Promise<void> {
     const account = await this.findAccount(dto.email);
-    if (account) this.logger.log(`Password reset requested for ${account.principal.type} #${account.principal.subjectId} (email delivery not configured yet)`);
+    if (!account || !account.active) return;
+    const { type, subjectId } = account.principal;
+    const raw = randomBytes(32).toString('base64url');
+    const minutes = this.cfg.get('resetTokenMinutes', { infer: true });
+    await this.resets.save(this.resets.create({
+      tokenHash: createHash('sha256').update(raw).digest('hex'),
+      guestId: type === 'guest' ? subjectId : null, staffId: type === 'staff' ? subjectId : null,
+      expiresAt: new Date(Date.now() + minutes * 60_000), usedAt: null,
+    }));
+    const link = `${this.cfg.get('frontendOrigin', { infer: true })}/reset-password?token=${raw}`;
+    await this.mail.send(dto.email, 'Reset your Grand Royal password',
+      `We received a request to reset your password.\n\nOpen this link within ${minutes} minutes:\n${link}\n\nIf it was not you, ignore this email; your password stays the same.`);
+  }
+
+  /** Single use, expires, and ends every session of that account. */
+  async resetPassword(dto: ResetPasswordDto): Promise<void> {
+    const bad = () => new BadRequestException({ code: 'INVALID_RESET_TOKEN', message: 'This reset link is invalid or has expired. Request a new one.' });
+    const hash = createHash('sha256').update(dto.token).digest('hex');
+    const row = await this.resets.findOne({ where: { tokenHash: hash, usedAt: IsNull() } });
+    if (!row || row.expiresAt.getTime() < Date.now()) throw bad();
+    const claimed = await this.resets.update({ resetId: row.resetId, usedAt: IsNull() }, { usedAt: new Date() });
+    if (!claimed.affected) throw bad();
+    const passwordHash = await bcrypt.hash(dto.newPassword, BCRYPT_COST);
+    if (row.guestId) await this.guests.update(row.guestId, { passwordHash });
+    else if (row.staffId) await this.staff.update(row.staffId, { passwordHash });
+    await this.resets.update({ guestId: row.guestId ?? IsNull(), staffId: row.staffId ?? IsNull(), usedAt: IsNull() }, { usedAt: new Date() });
+    await this.tokens.revokeAllFor(row.guestId, row.staffId);
   }
 
   /** Needs the current password (a stolen access token alone cannot take over the account). Logs out all other devices. */

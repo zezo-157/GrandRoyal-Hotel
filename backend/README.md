@@ -67,6 +67,12 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - Extras: `GET /admin/contact-messages` (Admin/Receptionist), `POST /auth/change-password` (any logged-in user; ends all their sessions).
 - Check it: API running with `AUTH_RATE_LIMIT=1000`, then `npm run test:admin`.
 
+## Forgot / reset password (done)
+- `POST /auth/forgot-password {email}` always answers 202 (never reveals if the email exists). For a real active account it emails a single-use link `FRONTEND_ORIGIN/reset-password?token=...` valid `RESET_TOKEN_MINUTES` (30). Only a hash of the token is stored.
+- `POST /auth/reset-password {token, newPassword}` -> 204. Token works once, expires, kills the account's other pending tokens and ends all its sessions.
+- Email goes out through SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`). With no `SMTP_HOST` (dev) the link is printed in the API log; production refuses to start without it.
+- Check it: API running with `AUTH_RATE_LIMIT=1000` and its log in `/tmp/api.log`, then `npm run test:reset`.
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.

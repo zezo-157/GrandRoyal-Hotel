@@ -26,3 +26,8 @@ export class ChangePasswordDto {
   @IsString() @MaxLength(200) currentPassword!: string;
   @IsString() @MinLength(10) @MaxLength(72) newPassword!: string;
 }
+
+export class ResetPasswordDto {
+  @IsString() @Length(20, 200) token!: string;
+  @IsString() @MinLength(10) @MaxLength(72) newPassword!: string;
+}

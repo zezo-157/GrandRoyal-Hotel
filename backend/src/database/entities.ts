@@ -49,6 +49,18 @@ export class RefreshToken {
   @CreateDateColumn(when) createdAt!: Date;
 }
 
+/** One row per "forgot password" request. Only a SHA-256 hash of the emailed token is stored; single use. */
+@Entity('password_reset_token')
+export class PasswordResetToken {
+  @PrimaryGeneratedColumn() resetId!: number;
+  @Index({ unique: true }) @Column({ length: 64 }) tokenHash!: string;
+  @Column({ type: 'int', nullable: true }) guestId!: number | null;
+  @Column({ type: 'int', nullable: true }) staffId!: number | null;
+  @Column(when) expiresAt!: Date;
+  @Column({ ...when, nullable: true }) usedAt!: Date | null;
+  @CreateDateColumn(when) createdAt!: Date;
+}
+
 @Entity('contact_message')
 export class ContactMessage {
   @PrimaryGeneratedColumn() messageId!: number;
@@ -226,6 +238,6 @@ export class ChatbotMessage {
 }
 
 export const ALL_ENTITIES = [
-  Nationality, Guest, Staff, RefreshToken, ContactMessage, HotelPolicy, RoomType, Room, Discount, Booking,
+  Nationality, Guest, Staff, RefreshToken, PasswordResetToken, ContactMessage, HotelPolicy, RoomType, Room, Discount, Booking,
   Payment, Refund, Invoice, CleaningTask, MaintenanceIssue, ServiceRequest, Feedback, ChatbotConversation, ChatbotMessage,
 ];

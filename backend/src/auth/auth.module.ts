@@ -4,7 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppConfig } from '../app.config';
-import { Guest, Nationality, RefreshToken, Staff } from '../database/entities';
+import { Guest, Nationality, PasswordResetToken, RefreshToken, Staff } from '../database/entities';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -13,7 +13,7 @@ import { TokenService } from './token.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Guest, Staff, Nationality, RefreshToken]),
+    TypeOrmModule.forFeature([Guest, Staff, Nationality, RefreshToken, PasswordResetToken]),
     JwtModule.registerAsync({
       global: true,
       inject: [ConfigService],

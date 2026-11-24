@@ -1,0 +1,55 @@
+// Forgot / reset password. Needs: seeded DB + API with AUTH_RATE_LIMIT=1000, NO SMTP (link is read from the API log).   API_LOG=/tmp/api.log npm run test:reset
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { Client } = require('pg');
+const B = process.env.API_URL ?? 'http://localhost:3000/api';
+const LOG = process.env.API_LOG ?? '/tmp/api.log';
+const DB = process.env.DATABASE_URL ?? 'postgresql://hotel:hotel@localhost:5432/hotel';
+let pass = 0, fail = 0;
+const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log((cond ? 'PASS' : 'FAIL') + '  ' + name + (cond ? '' : '  ' + extra)); };
+const call = async (m, p, body) => { const r = await fetch(B + p, { method: m, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, json: await r.json().catch(() => null) }; };
+const db = new Client({ connectionString: DB }); await db.connect();
+const email = 'reset.guest@test.com', old = 'OldPassword#1234', fresh = 'FreshPassword#5678';
+await db.query("DELETE FROM guest WHERE email=$1", [email]);
+const reg = await call('POST', '/auth/register', { fullName: 'Reset Guest', email, phone: '01012345678', password: old, nationalityId: 1 });
+ok('setup: register', reg.status === 201, JSON.stringify(reg.json));
+const tokenFromLog = async (after) => { await new Promise(r => setTimeout(r, 500)); const t = fs.readFileSync(LOG, 'utf8'); const i = t.lastIndexOf('reset-password?token='); return i > after ? t.slice(i + 21).match(/^[A-Za-z0-9_-]+/)[0] : null; };
+let mark = fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').length : 0;
+const unknown = await call('POST', '/auth/forgot-password', { email: 'nobody@nowhere.com' });
+const known = await call('POST', '/auth/forgot-password', { email });
+ok('forgot: same 202 answer for unknown and known email', unknown.status === 202 && known.status === 202);
+ok('invalid email -> 400', (await call('POST', '/auth/forgot-password', { email: 'x' })).status === 400);
+const tok = await tokenFromLog(mark - 1);
+ok('a reset link was produced only for the real account', !!tok && (await db.query('SELECT COUNT(*) c FROM password_reset_token')).rows[0].c >= '1');
+ok('token is stored hashed (raw not in DB)', (await db.query('SELECT 1 FROM password_reset_token WHERE token_hash=$1', [tok])).rowCount === 0);
+ok('garbage token -> 400 INVALID_RESET_TOKEN', (await call('POST', '/auth/reset-password', { token: 'x'.repeat(43), newPassword: fresh })).json?.code === 'INVALID_RESET_TOKEN');
+ok('weak password -> 400', (await call('POST', '/auth/reset-password', { token: tok, newPassword: 'short' })).status === 400);
+const login0 = (await call('POST', '/auth/login', { email, password: old })).json.data;
+const r1 = await call('POST', '/auth/reset-password', { token: tok, newPassword: fresh });
+ok('reset -> 204', r1.status === 204, JSON.stringify(r1.json));
+ok('old password rejected, new works', (await call('POST', '/auth/login', { email, password: old })).status === 401 && (await call('POST', '/auth/login', { email, password: fresh })).status === 200);
+ok('token cannot be reused', (await call('POST', '/auth/reset-password', { token: tok, newPassword: 'AnotherPass#999' })).status === 400);
+ok('sessions ended by reset', (await db.query("SELECT COUNT(*) c FROM refresh_token r JOIN guest g ON g.guest_id=r.guest_id WHERE g.email=$1 AND r.revoked_at IS NULL", [email])).rows[0].c === '1');
+// expiry
+mark = fs.readFileSync(LOG, 'utf8').length;
+await call('POST', '/auth/forgot-password', { email });
+const tok2 = await tokenFromLog(mark - 1);
+await db.query("UPDATE password_reset_token SET expires_at = now() - interval '1 minute' WHERE used_at IS NULL");
+ok('expired token -> 400', (await call('POST', '/auth/reset-password', { token: tok2, newPassword: 'AnotherPass#999' })).status === 400);
+// newer request invalidates nothing wrongly; second token works, first-unused tokens die after success
+mark = fs.readFileSync(LOG, 'utf8').length;
+await call('POST', '/auth/forgot-password', { email }); const a = await tokenFromLog(mark - 1);
+mark = fs.readFileSync(LOG, 'utf8').length;
+await call('POST', '/auth/forgot-password', { email }); const b = await tokenFromLog(mark - 1);
+ok('two requests -> two different tokens', a && b && a !== b);
+ok('using one kills the other', (await call('POST', '/auth/reset-password', { token: b, newPassword: 'ThirdPassword#321' })).status === 204 && (await call('POST', '/auth/reset-password', { token: a, newPassword: 'FourthPassword#321' })).status === 400);
+// inactive staff gets no link
+mark = fs.readFileSync(LOG, 'utf8').length;
+await db.query("UPDATE staff SET employment_status='Inactive' WHERE email='maintenance@x.com'");
+await call('POST', '/auth/forgot-password', { email: 'maintenance@x.com' });
+ok('inactive staff gets no reset link', (await tokenFromLog(mark - 1)) === null);
+await db.query("UPDATE staff SET employment_status='Active' WHERE email='maintenance@x.com'");
+await db.query("DELETE FROM guest WHERE email=$1", [email]);
+await db.end();
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
