@@ -6,7 +6,8 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
-    "seed": "nest build && node dist/database/seed.js"
+    "seed": "nest build && node dist/database/seed.js",
+    "test:auth": "node scripts/auth-smoke.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.11",

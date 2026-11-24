@@ -12,6 +12,12 @@ npm run start:dev           # http://localhost:3000/api
 ```
 Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintenance@x.com`, `guest@x.com`. Discount code: `WELCOME10`.
 
+## Auth (done)
+- `POST /auth/register|login|refresh|logout|forgot-password`, plus `GET /auth/me`.
+- Access token (15 min) lives in browser memory. Refresh token is an HttpOnly cookie `grh_refresh`, rotated on every use.
+- Every route is private by default; mark public ones with `@Public()`, restrict by role with `@Roles(Role.Admin)`.
+- Check it: start the API with `AUTH_RATE_LIMIT=1000`, then `npm run test:auth`.
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.

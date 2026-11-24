@@ -5,11 +5,16 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 import { AppConfig, config } from './app.config';
 import { ALL_ENTITIES } from './database/entities';
 import { DbConstraintsService } from './database/db-constraints.service';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AuthModule } from './auth/auth.module';
 import { HealthController } from './health.controller';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, load: [config] }),
+    // Default limit for every route: 120 requests/minute per IP. Login/register are stricter (see auth.controller).
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (cfg: ConfigService<AppConfig, true>) => ({
@@ -20,8 +25,9 @@ import { HealthController } from './health.controller';
         synchronize: cfg.get('dbSync', { infer: true }),
       }),
     }),
+    AuthModule,
   ],
   controllers: [HealthController],
-  providers: [DbConstraintsService],
+  providers: [DbConstraintsService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
