@@ -8,6 +8,9 @@ import { DbConstraintsService } from './database/db-constraints.service';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
+import { ContactModule } from './contact/contact.module';
+import { LookupsModule } from './lookups/lookups.module';
+import { RoomsModule } from './rooms/rooms.module';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -26,6 +29,9 @@ import { HealthController } from './health.controller';
       }),
     }),
     AuthModule,
+    RoomsModule,
+    LookupsModule,
+    ContactModule,
   ],
   controllers: [HealthController],
   providers: [DbConstraintsService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

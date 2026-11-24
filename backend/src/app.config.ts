@@ -9,6 +9,7 @@ export const config = () => ({
   refreshTtlDays: Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? 7),
   cookieSecure: process.env.COOKIE_SECURE === 'true',
   currency: process.env.CURRENCY ?? 'EGP',
+  hotelTimezone: process.env.HOTEL_TIMEZONE ?? 'Africa/Cairo',
   taxRate: Number(process.env.TAX_RATE ?? 0.14),
 });
 export type AppConfig = ReturnType<typeof config>;

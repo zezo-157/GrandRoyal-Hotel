@@ -18,6 +18,11 @@ Demo accounts: `admin@x.com`, `reception@x.com`, `housekeeping@x.com`, `maintena
 - Every route is private by default; mark public ones with `@Public()`, restrict by role with `@Roles(Role.Admin)`.
 - Check it: start the API with `AUTH_RATE_LIMIT=1000`, then `npm run test:auth`.
 
+## Public catalogue (done)
+- `GET /rooms`, `/room-types`, `/rooms/availability`, `/nationalities`, `/policies`, `POST /contact/messages` (no login).
+- Availability = active room, not in Maintenance, big enough, no overlapping Pending/Confirmed/CheckedIn booking. The database itself also refuses overlapping bookings.
+- Check it: `npm run test:catalog` (API running, seeded DB).
+
 ## Layout
 - `src/database/entities.ts` — all tables as classes. `db-constraints.service.ts` — rules like "no overlapping bookings".
 - `src/common/` — `{data}` response wrapper and error format shared by every endpoint.
